@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#130c09">
+  <meta name="description" content="StarMoscow — кофе в ритме большого города. Бразильская и эфиопская арабика московской обжарки. Меню кофейни и рецепты для дома.">
+  <title>StarMoscow — Кофе в ритме большого города</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/sky.webp" as="image" media="(min-aspect-ratio: 4/5)">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="js/gsap.min.js"></script>
+  <script defer src="js/ScrollTrigger.min.js"></script>
+  <script defer src="js/ScrollToPlugin.min.js"></script>
+  <script defer src="js/main.js"></script>
+</head>
+<body>
+  <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="star" viewBox="0 0 40 40">
+      <path d="M20 0v40M0 20h40M5.858 5.858l28.284 28.284m0-28.284L5.858 34.142" stroke="currentColor" stroke-width="8.5"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24">
+      <path d="M3 12h17M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 5.4-8 12-8 12s-8-6.6-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.85"/></g>
+    </symbol>
+  </svg>
+
+  <header class="topbar">
+    <a class="brand" href="#start" aria-label="StarMoscow, на главную">
+      <svg aria-hidden="true"><use href="#star"/></svg>StarMoscow
+    </a>
+    <nav id="navigation" aria-label="Разделы сайта">
+      <a href="#coffee">О кофе</a>
+      <button data-modal="menu">Меню</button>
+      <button data-modal="brew">Для дома</button>
+      <button class="mobile-link" data-modal="cafe">Кофейня</button>
+    </nav>
+    <button class="pill nav-cta" data-modal="cafe">Найти кофейню<svg class="ne" aria-hidden="true"><use href="#arrow"/></svg></button>
+    <button class="burger" aria-controls="navigation" aria-label="Открыть навигацию" aria-expanded="false"><span></span><span></span></button>
+  </header>
+
+    <div id="materials" hidden>
+    <img id="roastmap" alt="">
+    <img id="latte" alt="">
+    <img id="crema" alt="">
+    <img id="steam" alt="">
+  </div>
+  <main>
+    <div class="track" aria-hidden="true">
+      <div id="start"></div><div id="coffee"></div><div id="beans"></div><div id="aroma"></div><div id="milk"></div><div id="drink"></div><div id="final"></div>
+    </div>
+    <div class="viewport">
+      <div class="scenery" aria-hidden="true">
+        <picture class="sky"><source media="(max-aspect-ratio: 4/5)" srcset="assets/portrait.webp"><img fetchpriority="high" src="assets/sky.webp" alt=""></picture>
+        <div class="cherry"></div><div class="umber"></div><div class="night"></div>
+        <div class="cream"></div><div class="espresso"></div>
+      </div>
+      <section class="scene intro" aria-label="StarMoscow">
+        <h1 lang="en">StarMoscow</h1>
+        <p>Кофе в ритме<br>большого города.</p>
+      </section>
+      <div class="hand" aria-hidden="true"><img src="assets/hand.webp" alt=""></div>
+      <div class="contact"></div>
+      <canvas id="world" aria-hidden="true"></canvas>
+      <div id="stills" hidden></div>
+      <div class="lens" aria-hidden="true"></div>
+      <template id="frames">
+<picture><source media="(max-aspect-ratio: 19/20)" srcset="assets/framem0.webp"><img alt="" src="assets/frame0.webp"></picture>
+<picture><source media="(max-aspect-ratio: 19/20)" srcset="assets/framem1.webp"><img alt="" src="assets/frame1.webp"></picture>
+<picture><source media="(max-aspect-ratio: 19/20)" srcset="assets/framem2.webp"><img alt="" src="assets/frame2.webp"></picture>
+<picture><source media="(max-aspect-ratio: 19/20)" srcset="assets/framem3.webp"><img alt="" src="assets/frame3.webp"></picture>
+<picture><source media="(max-aspect-ratio: 19/20)" srcset="assets/framem4.webp"><img alt="" src="assets/frame4.webp"></picture>
+<picture><source media="(max-aspect-ratio: 19/20)" srcset="assets/framem5.webp"><img alt="" src="assets/frame5.webp"></picture>
+<picture><source media="(max-aspect-ratio: 19/20)" srcset="assets/framem6.webp"><img alt="" src="assets/frame6.webp"></picture>
+      </template>
+      <section class="scene story">
+        <div class="copy">
+          <h2>Кофейная<br>ягода.</h2>
+          <p>Арабика из Бразилии<br>и Эфиопии.</p>
+        </div>
+      </section>
+      <section class="scene story">
+        <div class="copy">
+          <h2>Свежая<br>обжарка.</h2>
+          <p>Обжариваем в Москве<br>небольшими партиями.</p>
+          <button class="pill" data-modal="roast">О бленде<svg aria-hidden="true"><use href="#plus"/></svg></button>
+        </div>
+      </section>
+      <section class="scene story">
+        <div class="copy">
+          <h2>Первый<br>вдох.</h2>
+          <p>Шоколад, фундук<br>и апельсиновая цедра.</p>
+        </div>
+      </section>
+      <section class="scene story">
+        <div class="copy">
+          <h2>Облако<br>молока.</h2>
+          <p>Нежная пенка<br>на двойном эспрессо.</p>
+        </div>
+      </section>
+      <section class="scene story">
+        <div class="copy">
+          <h2>Ваш кофе<br>готов.</h2>
+          <button class="pill" data-modal="menu">Смотреть меню<svg aria-hidden="true"><use href="#plus"/></svg></button>
+        </div>
+      </section>
+      <section class="scene story finish">
+        <div class="copy">
+          <h2>Тёплого<br>вечера.</h2>
+          <button class="pill" data-modal="cafe">Где нас найти<svg class="ne" aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+      </section>
+      <div class="journey first">
+        <div class="chapters" role="group" aria-label="Перейти к сцене">
+          <a href="#start" aria-label="1. StarMoscow"></a>
+          <a href="#coffee" aria-label="2. Ягоды"></a>
+          <a href="#beans" aria-label="3. Зёрна"></a>
+          <a href="#aroma" aria-label="4. Аромат"></a>
+          <a href="#milk" aria-label="5. Молоко"></a>
+          <a href="#drink" aria-label="6. Готовый кофе"></a>
+          <a href="#final" aria-label="7. Тёплого вечера"></a>
+        </div>
+        <a class="round step" href="#coffee" aria-label="Следующая сцена"><svg class="down" aria-hidden="true"><use href="#arrow"/></svg></a>
+        <div class="actions">
+          <button class="play" aria-label="Смотреть все сцены" aria-pressed="false">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" stroke="currentColor" stroke-width="1.5"/><path class="play-glyph" fill="currentColor" d="M13 10l9 6-9 6z"/><path class="pause-glyph" stroke="currentColor" stroke-width="3" d="M13 10v12M19 10v12"/></svg>
+            <span>Смотреть</span>
+          </button>
+          <span class="counter"><b>02</b> / 07</span>
+        </div>
+      </div>
+    </div>
+  </main>
+<dialog class="menu" id="menu" aria-label="Меню напитков"><button class="round close" aria-label="Закрыть"><svg aria-hidden="true"><use href="#plus"/></svg></button>
+      <div class="drink-display" aria-hidden="true">
+        <div class="drink-stage">
+          <img src="assets/cappuccino.webp" alt="" width="591" height="887" loading="lazy">
+          <img src="assets/iced.webp" alt="" width="591" height="887" loading="lazy" hidden>
+          <img src="assets/bumble.webp" alt="" width="592" height="887" loading="lazy" hidden>
+        </div>
+      </div>
+      <div class="menu-info">
+        <p class="kicker">В меню</p>
+        <div class="drink-copy" aria-live="polite" aria-atomic="true">
+          <article>
+            <h2>Капучино</h2>
+            <p class="detail">Двойной эспрессо и молоко<br>с бархатистой пенкой.</p>
+            <p class="price">300 мл<span></span>290 ₽</p>
+          </article>
+          <article hidden>
+            <h2>Айс-латте</h2>
+            <p class="detail">Холодное молоко, лёд<br>и двойной эспрессо.</p>
+            <p class="price">400 мл<span></span>350 ₽</p>
+          </article>
+          <article hidden>
+            <h2>Бамбл</h2>
+            <p class="detail">Эспрессо, апельсиновый фреш<br>и лёд. Капля карамели.</p>
+            <p class="price">400 мл<span></span>390 ₽</p>
+          </article>
+        </div>
+        <div class="slider-controls">
+          <button class="round prev" aria-label="Предыдущий напиток"><svg class="left" aria-hidden="true"><use href="#arrow"/></svg></button>
+          <div class="dots" role="group" aria-label="Выбрать напиток">
+            <button aria-pressed="true" aria-label="Капучино"></button>
+            <button aria-pressed="false" aria-label="Айс-латте"></button>
+            <button aria-pressed="false" aria-label="Бамбл"></button>
+          </div>
+          <button class="round next" aria-label="Следующий напиток"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+      </div>
+    </dialog>
+  <dialog id="cafe" class="cafe" aria-labelledby="cafe-title"><button class="round close" aria-label="Закрыть"><svg aria-hidden="true"><use href="#plus"/></svg></button>
+      <div class="scene-back"><img src="assets/cafe.webp" alt="Вечерняя кофейня StarMoscow с подсвеченной витриной и столиками на улице" loading="lazy"></div>
+      <div class="copy">
+        <h2 id="cafe-title">Увидимся за кофе.</h2>
+        <address class="detail">Москва, ул. Покровка, 17<br>Ежедневно с 8:00 до 22:00</address>
+        <a class="pill" href="https://yandex.ru/maps/213/moscow/?text=Москва%2C%20улица%20Покровка%2C%2017" target="_blank" rel="noopener noreferrer">Открыть на карте<svg class="ne" aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+  </dialog>
+  <dialog id="roast" aria-labelledby="roast-title">
+    <button class="round close" aria-label="Закрыть"><svg aria-hidden="true"><use href="#plus"/></svg></button>
+    <p class="kicker">StarMoscow</p>
+    <h2 id="roast-title">Два региона.<br>Один бленд.</h2>
+    <dl>
+      <dt>Бразилия, Минас-Жерайс</dt>
+      <dd>Даёт эспрессо плотность, сладость молочного шоколада и вкус жареного фундука.</dd>
+      <dt>Эфиопия, Сидамо</dt>
+      <dd>Добавляет лёгкую кислинку и аромат свежей апельсиновой цедры.</dd>
+      <dt>Москва, средняя обжарка</dt>
+      <dd>Обжариваем зёрна из каждой страны отдельно и смешиваем после остывания.</dd>
+    </dl>
+  </dialog>
+  <dialog id="brew" aria-labelledby="brew-title">
+    <button class="round close" aria-label="Закрыть"><svg aria-hidden="true"><use href="#plus"/></svg></button>
+    <p class="kicker">Для дома</p>
+    <h2 id="brew-title">Как заварить</h2>
+    <div class="methods" role="group" aria-label="Способ заваривания">
+      <button aria-pressed="true">Воронка</button>
+      <button aria-pressed="false">Турка</button>
+      <button aria-pressed="false">Френч-пресс</button>
+    </div>
+    <div class="recipes" aria-live="polite">
+      <article>
+        <h3>15 г кофе · 250 мл воды</h3>
+        <ol>
+          <li>Промойте бумажный фильтр горячей водой. Засыпьте кофе среднего помола.</li>
+          <li>Смочите кофе 40 мл воды при 93 °C и подождите 30 секунд.</li>
+          <li>Влейте оставшуюся воду круговыми движениями. Весь процесс займёт около трёх минут.</li>
+        </ol>
+      </article>
+      <article hidden>
+        <h3>10 г кофе · 100 мл воды</h3>
+        <ol>
+          <li>Смелите зёрна как можно мельче, до состояния пудры.</li>
+          <li>Залейте прохладной водой, перемешайте и поставьте на слабый огонь.</li>
+          <li>Снимите турку, когда поднимется пенка. Перелейте кофе в чашку и дайте гуще осесть.</li>
+        </ol>
+      </article>
+      <article hidden>
+        <h3>18 г кофе · 300 мл воды</h3>
+        <ol>
+          <li>Прогрейте колбу и засыпьте кофе крупного помола.</li>
+          <li>Залейте водой при 94 °C, слегка перемешайте и накройте крышкой.</li>
+          <li>Через четыре минуты медленно опустите поршень и перелейте кофе в чашку.</li>
+        </ol>
+      </article>
+    </div>
+  </dialog>
+</body>
+</html>

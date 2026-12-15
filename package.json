@@ -1,0 +1,14 @@
+{
+  "name": "starmoscow-noir",
+  "private": true,
+  "scripts": {
+    "standalone": "node standalone.cjs",
+    "build": "esbuild src/main.js --bundle --target=es2020 --loader:.webp=dataurl --minify --outfile=js/main.js"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
