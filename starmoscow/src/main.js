@@ -273,9 +273,10 @@ function composition(t) {
   });
   $('.lens').style.opacity = 1 - s(0.01, 0.38, t);
   const sky = layers[0];
-  sky.style.setProperty('--closing', s(5.2, 5.94, t));
-  sky.style.filter = t > 5.2 ? `blur(${s(5.2, 5.95, t) * 0.47}vw)` : '';
-  sky.style.transform = 'scale(' + (1 + 0.125 * s(0, 1, t) - 0.085 * s(5, 6, t)) + ')';
+  sky.style.setProperty('--closing', t > 3 ? 1 : 0);
+  // Keep the defocused skyline on a single composited layer for the handoff.
+  sky.style.filter = t > 3 ? 'blur(.47vw)' : '';
+  sky.style.transform = t > 3 ? 'scale(1.04)' : 'scale(' + (1 + 0.125 * s(0, 1, t)) + ')';
   sky.style.opacity = 1 - s(0.86, 1, t) + s(5, 5.15, t);
   stories.forEach((el, i) => {
     const delta = t - i,
@@ -304,7 +305,7 @@ const canvas = $('#world');
 function resize() {
   const w = viewport.clientWidth,
     h = viewport.clientHeight;
-  const d = Math.min(devicePixelRatio, 2, Math.sqrt(2450000 / (w * h))) * quality;
+  const d = Math.min(devicePixelRatio, 2, Math.sqrt(1650000 / (w * h))) * quality;
   if (renderApp) renderApp.resize(w, h, d);
   lastT = -1;
 }
@@ -453,7 +454,7 @@ async function start() {
     if (gl) {
       const ext = gl.getExtension('WEBGL_debug_renderer_info');
       const cpu = ext && /swiftshader|llvmpipe|software/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL));
-      if (cpu) quality = 0.73;
+      if (cpu) quality = Math.min(0.6, 1 / devicePixelRatio);
       renderApp = world(canvas, gl);
     }
   } catch (err) {

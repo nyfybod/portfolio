@@ -67,7 +67,7 @@ export function makeSteam(scene, tex, time) {
   const plume = add(scene, new T.BoxGeometry(1, 1, 1), mat);
   plume.renderOrder = 3;
   return (t, tm, v, spout) => {
-    plume.visible = t > 2.22 && t < 5.13;
+    plume.visible = t > 2.22 && t < 4.99;
     if (!plume.visible) return;
     const gather = s(3.5, 3.99, t),
       small = s(4.18, 5.1, t);
@@ -80,7 +80,7 @@ export function makeSteam(scene, tex, time) {
     uniforms.fall.value = gather;
     uniforms.warmth.value = s(2.42, 3.04, t);
     uniforms.viewX.value = v.mouseX + sin(tm * 0.46) * 0.26;
-    uniforms.alpha.value = s(2.24, 2.95, t) * (1 - s(4.45, 5.13, t)) * mix(1, 0.87, gather);
+    uniforms.alpha.value = s(2.24, 2.95, t) * (1 - s(4.45, 4.99, t)) * mix(1, 0.87, gather);
   };
 }
 const sparksV = `

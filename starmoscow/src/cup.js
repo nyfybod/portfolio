@@ -154,7 +154,7 @@ uniform float oat;
   c+=.018*sin(V.x*57.+P.y+time);
   gl_FragColor=vec4(c,1.);
  }`;
-export function makeCup(scene, tex, time) {
+export function makeCup(scene, tex, time, renderer, camera) {
   const root = add(scene),
     lid = add(root);
   const split = u(0),
@@ -163,7 +163,7 @@ export function makeCup(scene, tex, time) {
     blend = u(0),
     pour = u(0),
     ink = u(inkTexture());
-  const sticker = makeSticker(root),
+  const sticker = makeSticker(root, renderer, camera, scene),
     compact = u(0);
   const { pressure, contact } = sticker;
   const flavor = u(new T.Vector3()),
@@ -180,6 +180,7 @@ export function makeCup(scene, tex, time) {
     paper,
   );
   const cap = shader({ time, split }, plastic);
+  shell.side = cap.side = T.FrontSide;
   lathe(
     root,
     [

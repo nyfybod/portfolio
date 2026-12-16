@@ -81,6 +81,6 @@ export function inkTexture() {
   g.textAlign = 'center';
   g.fillText('StarMoscow', 508, 883, 970);
   const map = new T.CanvasTexture(canvas);
-  map.anisotropy = 8;
+  map.anisotropy = 2;
   return map;
 }

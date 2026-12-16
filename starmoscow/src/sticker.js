@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { add, clamp, cos, mix, PI, s, shader, sin, u } from './core.js';
+import { add, clamp, mix, PI, s, shader, sin, u } from './core.js';
 
 // Shared artwork for the moving paper and the non-WebGL version.
 export function labelStock(name) {
@@ -80,16 +80,42 @@ void main(){
 
 // The part already pressed down follows the cup's taper exactly. Past the
 // moving contact line, integrate a curved strip along the surface tangent.
-export function makeSticker(root) {
-  const pressure = u(0),
+const bend = `
+uniform float pressure, flight;
+varying vec3 N,P;
+varying vec2 V;
+void main(){
+  V=uv;
+  float v=uv.y-.5;
+  float h=${middle}+v*${height}+(uv.x-.5)*${tilt};
+  float slope=(.998-.741)/(1.13+1.387);
+  float radius=.75+(h+1.387)*slope;
+  float p=clamp(pressure+.075*v*sin(3.141593*pressure),0.,1.);
+  float left=.32*(1.-smoothstep(.04,.44,p));
+  float right=.32+.68*smoothstep(0.,1.,p);
+  float touch=clamp(uv.x,left,right);
+  float a=${arc}*(touch-.5);
+  float gap=(uv.x-touch)*${arc};
+  float curl=gap<0.?.58:mix(.85,2.25,smoothstep(0.,.9,p))-.48*flight;
+  float angle=a-curl*gap;
+  vec2 start=vec2(sin(a),cos(a)), tip=vec2(sin(angle),cos(angle));
+  vec2 xz=radius*(start+(start-tip)/curl);
+  P=vec3(xz.x,h,xz.y);
+  N=normalMatrix*vec3(tip.x,-slope,tip.y);
+  gl_Position=projectionMatrix*modelViewMatrix*vec4(P,1.);
+}`;
+
+export function makeSticker(root, renderer, camera, scene) {
+  const travel = u(0),
+    pressure = u(0),
     contact = u(0),
     artwork = u(null),
     opacity = u(0),
     gleam = u(-1);
   const mesh = add(
     root,
-    new T.PlaneGeometry(1, 1, 80, 10),
-    shader({ artwork, opacity, gleam }, paperShader, undefined, {
+    new T.PlaneGeometry(1, 1, 48, 4),
+    shader({ artwork, opacity, gleam, pressure, flight: travel }, paperShader, bend, {
       transparent: true,
       depthWrite: false,
       forceSinglePass: true,
@@ -98,52 +124,43 @@ export function makeSticker(root) {
   mesh.frustumCulled = false;
   mesh.renderOrder = 4;
   mesh.visible = false;
-  const { position, uv } = mesh.geometry.attributes;
-  position.setUsage(T.DynamicDrawUsage);
-  let printed, last, lastMobile;
-  function shape(press, flight) {
-    for (let i = 0; i < position.count; i++) {
-      const x = uv.getX(i),
-        v = uv.getY(i) - 0.5;
-      const h = middle + v * height + (x - 0.5) * tilt;
-      const radius = 0.741 + ((h + 1.387) * (0.998 - 0.741)) / (1.13 + 1.387) + 0.009;
-      const p = clamp(press + 0.075 * v * sin(PI * press));
-      const left = 0.32 * (1 - s(0.04, 0.44, p));
-      const right = 0.32 + 0.68 * s(0, 1, p);
-      const touch = Math.max(left, Math.min(x, right));
-      const a = arc * (touch - 0.5);
-      const free = (x - touch) * arc;
-      const curl = free < 0 ? 0.58 : mix(0.85, 2.25, s(0, 0.9, p)) - 0.48 * flight;
-      const end = a - curl * free;
-      const dx = (sin(a) - sin(end)) / curl,
-        dz = (cos(a) - cos(end)) / curl;
-      position.setXYZ(i, radius * (sin(a) + dx), h, radius * (cos(a) + dz));
-    }
-    position.needsUpdate = true;
-    mesh.geometry.computeVertexNormals();
+  let printed, last, lastMobile, pending, timer;
+  // Compile out of view. Upload a changed signature after typing settles.
+  function prepare(name) {
+    clearTimeout(timer);
+    timer = undefined;
+    if (printed === name) return;
+    const texture = new T.CanvasTexture(labelStock(name));
+    texture.anisotropy = 2;
+    renderer.initTexture(texture);
+    artwork.value?.dispose();
+    artwork.value = texture;
+    if (printed === undefined) renderer.compile(mesh, camera, scene);
+    printed = name;
   }
   function update(t, name, mobile) {
     mesh.visible = t > 5.055;
     if (!mesh.visible) {
+      if (t >= 3.2 && name !== pending) {
+        pending = name;
+        clearTimeout(timer);
+        timer = setTimeout(() => prepare(name), t >= 5 ? 80 : 150);
+      }
       contact.value = 0;
       last = undefined;
       return;
     }
-    if (printed !== name) {
-      artwork.value?.dispose();
-      artwork.value = new T.CanvasTexture(labelStock(name));
-      artwork.value.anisotropy = 8;
-      printed = name;
-    }
+    pending = name;
+    if (timer !== undefined || printed !== name) prepare(name);
     if (last === Math.min(t, 5.56) && mobile === lastMobile) return;
     lastMobile = mobile;
     last = Math.min(5.56, t);
     const flight = 1 - s(5.069, 5.29, t);
-    const press = (pressure.value = clamp((t - 5.276) / 0.208));
+    pressure.value = clamp((t - 5.276) / 0.208);
     contact.value = s(5.2, 5.293, t);
     opacity.value = s(5.055, 5.13, t);
     gleam.value = mix(-0.35, 1.35, s(5.34, 5.56, t));
-    shape(press, flight);
+    travel.value = flight;
     const flutter = sin(PI * flight);
     mesh.position.set(
       -(mobile ? 1.86 : 2.55) * flight,

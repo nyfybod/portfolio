@@ -19,7 +19,7 @@ export function world(canvas, gl) {
   camera.position.set(0, 0, 20);
   const time = u(0),
     tex = textures();
-  const cup = makeCup(scene, tex, time);
+  const cup = makeCup(scene, tex, time, renderer, camera);
   const fruit = makeFruit(scene, tex, time);
   const vapor = makeSteam(scene, tex, time);
   const dust = makeDust(scene);

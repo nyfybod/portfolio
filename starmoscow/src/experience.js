@@ -41,7 +41,8 @@ export function experience({ go, redraw, stopPlay, reduced }) {
   const custom = $('.custom'),
     builder = $('#builder'),
     dial = $('#spin');
-  const titles = all('.story h2');
+  const titles = all('.story h2'),
+    level = $('.level');
   const chars = titles.map((e, i) => {
     if (i < 5) split(e, e.innerHTML.split(/<br\s*\/?>/));
     return [...e.querySelectorAll('.letter')];
@@ -257,7 +258,7 @@ export function experience({ go, redraw, stopPlay, reduced }) {
   }
   return {
     title(t) {
-      root.style.setProperty('--depth', (1 - t / 6) * 28 + 'px');
+      level.style.setProperty('--depth', (1 - t / 6) * 28 + 'px');
       const index = Math.round(t);
       $('.personal').hidden = index !== 0;
       if (index > 0) {
