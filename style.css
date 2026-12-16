@@ -1382,3 +1382,48 @@ body:has(dialog[open]) .viewport {
     mask-image: linear-gradient(to right, transparent 0.3%, black 9%, black 91%, transparent 99.7%);
   }
 }
+.hand {
+  transform-origin: 36% 45.56%;
+}
+.grip {
+  position: absolute;
+  opacity: 0;
+  top: 0;
+  left: 0;
+  transform-origin: 35% 50%;
+  filter: drop-shadow(0 5px 6px #1406029e);
+}
+.grip img {
+  width: 100%;
+  height: auto;
+}
+.grip > img {
+  clip-path: polygon(
+    0 0,
+    26% 0,
+    29% 11%,
+    34% 13.4%,
+    41% 17%,
+    45% 20%,
+    49% 24%,
+    54% 30%,
+    60% 30%,
+    100% 0,
+    100% 100%,
+    0 100%
+  );
+}
+:is(.grip, .hand) > div {
+  position: absolute;
+  left: 99.85%;
+  top: 0;
+  width: var(--extra);
+  height: 100%;
+  overflow: hidden;
+}
+:is(.grip, .hand) > div img {
+  width: 810%;
+  height: 100%;
+  max-width: none;
+  transform: scaleX(-1);
+}

@@ -30,7 +30,7 @@ const paper =
   gloss +
   `
 uniform sampler2D ink;
-uniform float cover;
+uniform float cover,printOffset;
 void main(){
  separate();
  vec3 n=normalize(N);
@@ -54,7 +54,7 @@ void main(){
  paper*=1.-lip;
  paper*=.62+.38*smoothstep(-1.45,-1.34,h);
  paper+=vec3(.058,.034,.023)*fiber+grain*.021;
- vec2 p=vec2(t/2.04+.5,(h+.13)/1.9+.5);
+ vec2 p=vec2(t/2.04+.5,(h+.13-printOffset)/1.9+.5);
  float print=texture2D(ink,clamp(p,0.,1.)).r*(1.-smoothstep(1.0,1.015,abs(t)));
  vec3 gold=copper(n,h,grain+fiber);
  float hem=1.-smoothstep(.006,.011,abs(h+1.328));
@@ -132,10 +132,11 @@ export function makeCup(scene, tex, time) {
     lid = add(root);
   const split = u(0),
     cover = u(1),
+    printOffset = u(0),
     blend = u(0),
     pour = u(0),
     ink = u(inkTexture());
-  const shell = shader({ time, split, cover, ink }, paper);
+  const shell = shader({ time, split, cover, printOffset, ink }, paper);
   const cap = shader({ time, split }, plastic);
   lathe(
     root,
@@ -264,6 +265,7 @@ export function makeCup(scene, tex, time) {
       lid.position.y = lift;
       lid.rotation.z = -lift * 0.04;
       cover.value = 1 - s(0, 0.15, lift);
+      printOffset.value = 0.156 * s(5.36, 5.57, t);
       surface.visible = t > 3.18 && lift > 0.008;
       surface.position.y = 0.87 + 0.205 * latteAmount;
       blend.value = latteAmount;

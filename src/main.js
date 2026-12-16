@@ -392,6 +392,7 @@ async function start() {
     () => {
       fallback();
       $('.hand').style.opacity = 0;
+      $('.grip').style.opacity = 0;
       $('.contact').style.opacity = 0;
       lastT = -1;
     },

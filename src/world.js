@@ -24,7 +24,8 @@ export function world(canvas, gl) {
   const motes = makeMotes(scene, time);
   const spout = new T.Vector3(),
     v = { mouseX: 0, mouseY: 0 };
-  const hand = document.querySelector('.hand'),
+  const grip = document.querySelector('.grip'),
+    hand = document.querySelector('.hand'),
     shade = document.querySelector('.contact');
   function resize(width, height, dpr) {
     const w = (v.w = (width * 10) / height);
@@ -47,6 +48,7 @@ export function world(canvas, gl) {
   function poseCup(t, tm, intro) {
     const { w, mobile, heroSize, cupSize, cx, mouseX, mouseY } = v;
     if (t < 5) {
+      grip.style.opacity = 0;
       hand.style.opacity = 0;
       shade.style.opacity = 0;
     }
@@ -82,32 +84,60 @@ export function world(canvas, gl) {
     } else {
       const enter = s(3.21, 3.98, t),
         rise = s(4.09, 4.94, t),
-        swirl = s(5.03, 5.89, t),
-        land = s(5.57, 5.955, t);
+        swirl = s(5.03, 5.816, t),
+        land = s(5.44, 5.845, t);
       const still = s(4.53, 5.01, t) * (1 - s(5.05, 5.55, t));
       size = cupSize * mix(0.858, 1, rise) * (1 - 0.17 * s(5.03, 5.52, t));
       x = cx + sin(swirl * PI) * (mobile ? 0.33 : 0.79) + mouseX * 0.035 * still;
       const y0 = mobile ? 0.91 : -1.06,
         y1 = mobile ? 1.33 : -0.03;
       const target = mobile ? 1.045 : 0.38;
-      const sink = 0.108 * sin(PI * s(5.88, 6, t));
+      const sink = 0.108 * sin(PI * s(5.79, 5.96, t));
       y = mix(-9, mix(y0, y1, rise), enter) + 0.045 * sin(tm * 1.03) * still;
-      y = mix(y, target, land) + sin(PI * s(5.08, 5.96, t)) * (mobile ? 1.06 : 1.41) - sink;
+      y = mix(y, target, land) + sin(PI * s(5.08, 5.85, t)) * (mobile ? 1.06 : 1.41) - sink;
       rx = mix(0.4, 0.27, rise) - swirl * 0.11 + 0.033 * mouseY * still + 0.11 * sin(PI * swirl);
       rz = -0.17 * rise * (1 - swirl) + 0.44 * sin(swirl * PI) - 0.02 * swirl + 0.026 * still * sin(tm);
       ry = TAU * swirl - 0.11 * sin(rise * PI) + 0.128 * mouseX * still;
       lift = 6.9 * (1 - s(4.39, 4.976, t));
       // The support plane runs through the palm's centre, 36% across the photograph.
-      const reach = 1 - s(5.065, 5.78, t);
-      const palmY = target - 1.457 * size - sink;
-      const armWidth = Math.max(size * (mobile ? 6.26 : 6.62), (w / 2 - cx) / 0.634);
+      const reach = 1 - s(5.23, 5.755, t);
+      const hold = s(5.78, 5.98, t);
+      const liftTogether = size * 0.116 * hold;
+      y += liftTogether;
+      const palmY = target - 1.457 * size - sink + liftTogether;
+      const armWidth = size * (mobile ? 5.79 : 5.95);
       const armLeft = cx - armWidth * 0.36 + reach * armWidth * 0.82;
       const armTop = palmY + armWidth * 0.186 - reach * 1.4;
       hand.style.width = (armWidth * 10 * v.height) / 100 + 'px';
+      hand.style.setProperty(
+        '--extra',
+        Math.max(0, w / 2 - armLeft - armWidth + size * 0.28) * v.height * 0.1 + 'px',
+      );
       hand.style.transform =
-        'translate3d(' + (0.5 + armLeft / w) * v.width + 'px,' + (0.5 - armTop * 0.1) * v.height + 'px,0)';
+        'translate3d(' +
+        (0.5 + armLeft / w) * v.width +
+        'px,' +
+        (0.5 - armTop * 0.1) * v.height +
+        'px,0) rotate(8deg)';
       hand.style.opacity = String(1 - reach);
-      shade.style.opacity = String(s(5.77, 5.965, t) * 0.92);
+      // The near hand closes after the base touches the supporting palm.
+      const close = s(5.615, 5.951, t);
+      const px = v.height * 0.1;
+      const width = 3.72 * size;
+      const left = cx - 0.974 * size + (1 - close) * (w * 0.5 - cx + size);
+      const top = target + 0.192 * size - sink + liftTogether - 0.46 * (1 - close);
+      grip.style.width = width * px + 'px';
+      grip.style.setProperty('--extra', Math.max(0, w / 2 - left - width + size * 0.35) * px + 'px');
+      grip.style.transform =
+        'translate3d(' +
+        (w / 2 + left) * px +
+        'px,' +
+        (5 - top) * px +
+        'px,0) rotate(' +
+        (-15 + close * 9) +
+        'deg)';
+      grip.style.opacity = String(s(5.615, 5.73, t));
+      shade.style.opacity = String(s(5.65, 5.86, t) * 0.92);
       shade.style.width = size * 0.211 * v.height + 'px';
       shade.style.left = (0.5 + cx / w) * 100 + '%';
       shade.style.top = (0.5 - palmY / 10) * 100 + '%';
