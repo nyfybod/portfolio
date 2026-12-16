@@ -88,23 +88,39 @@ export function world(canvas, gl) {
     } else {
       const enter = s(3.21, 3.98, t),
         rise = s(4.09, 4.94, t),
-        swirl = s(5.03, 5.816, t),
-        land = s(5.44, 5.845, t);
-      const still = s(4.53, 5.01, t) * (1 - s(5.05, 5.55, t));
-      size = cupSize * mix(0.858, 1, rise) * (1 - 0.17 * s(5.03, 5.52, t));
-      x = cx + sin(swirl * PI) * (mobile ? 0.33 : 0.79) + mouseX * 0.035 * still;
+        swirl = s(5.493, 5.897, t),
+        land = s(5.684, 5.875, t);
+      // Pause front-on for the label, then turn the signed cup into the hands.
+      const closeUp = s(5.014, 5.238, t) * (1 - s(5.464, 5.724, t));
+      const still = s(4.53, 5.01, t) * (1 - s(5.01, 5.213, t));
+      const press = s(5.256, 5.301, t) * (1 - s(5.301, 5.396, t));
+      size =
+        cupSize * mix(0.858, 1, rise) * (1 + (mobile ? 0.24 : 0.138) * closeUp - 0.17 * s(5.48, 5.741, t));
+      x =
+        cx * (1 - 0.79 * closeUp) -
+        0.28 * sin(PI * s(5.18, 5.46, t)) +
+        sin(swirl * PI) * (mobile ? 0.33 : 0.79) +
+        mouseX * 0.035 * still +
+        0.056 * press;
       const y0 = mobile ? 0.91 : -1.06,
         y1 = mobile ? 1.33 : -0.03;
       const target = mobile ? 1.045 : 0.38;
-      const sink = 0.108 * sin(PI * s(5.79, 5.96, t));
+      const sink = 0.108 * sin(PI * s(5.835, 5.974, t));
       y = mix(-9, mix(y0, y1, rise), enter) + 0.045 * sin(tm * 1.03) * still;
-      y = mix(y, target, land) + sin(PI * s(5.08, 5.85, t)) * (mobile ? 1.06 : 1.41) - sink;
+      y = mix(y, mobile ? 0.51 : -0.115, closeUp);
+      y = mix(y, target, land) + sin(PI * s(5.504, 5.875, t)) * (mobile ? 0.83 : 1.04) - sink - 0.045 * press;
       rx = mix(0.4, 0.27, rise) - swirl * 0.11 + 0.033 * mouseY * still + 0.11 * sin(PI * swirl);
       rz = -0.17 * rise * (1 - swirl) + 0.44 * sin(swirl * PI) - 0.02 * swirl + 0.026 * still * sin(tm);
-      ry = TAU * swirl - 0.11 * sin(rise * PI) + 0.128 * mouseX * still;
+      rx -= 0.116 * closeUp;
+      rz += closeUp * (0.205 - 0.07 * s(5.244, 5.49, t)) - 0.035 * press;
+      ry =
+        closeUp * (0.095 + 0.564 * s(5.154, 5.305, t) - 0.78 * s(5.319, 5.485, t)) +
+        TAU * swirl -
+        0.11 * sin(rise * PI) +
+        0.128 * mouseX * still;
       lift = 6.9 * (1 - s(4.39, 4.976, t));
-      const edit = recipe.open * s(4.5, 4.96, t) * (1 - s(5, 5.48, t));
-      const inspect = s(4.45, 4.98, t) * (1 - s(5, 5.52, t));
+      const edit = recipe.open * s(4.5, 4.96, t) * (1 - s(5, 5.18, t));
+      const inspect = s(4.45, 4.98, t) * (1 - s(5, 5.194, t));
       ry += Math.atan2(sin(recipe.spin), cos(recipe.spin)) * inspect;
       rx = mix(rx, 0.61, edit);
       rz = mix(rz, 0, edit);
@@ -112,7 +128,7 @@ export function world(canvas, gl) {
       lift += edit * 7;
       if (mobile) size *= 1 - 0.385 * edit;
       // The support plane runs through the palm's centre, 36% across the photograph.
-      const reach = 1 - s(5.23, 5.755, t);
+      const reach = 1 - s(5.54, 5.825, t);
       const hold = s(5.78, 5.98, t);
       const liftTogether = size * (0.116 + 0.028 * sin(1.43 * tm) + 0.006 * sin(2.91 * tm)) * hold;
       y += liftTogether;
@@ -133,7 +149,7 @@ export function world(canvas, gl) {
         'px,0) rotate(8deg)';
       hand.style.opacity = String(1 - reach);
       // The near hand closes after the base touches the supporting palm.
-      const close = s(5.615, 5.951, t);
+      const close = s(5.757, 5.967, t);
       const px = v.height * 0.1;
       const width = 3.72 * size;
       const left = cx - 0.974 * size + (1 - close) * (w * 0.5 - cx + size);
@@ -148,8 +164,8 @@ export function world(canvas, gl) {
         'px,0) rotate(' +
         (-15 + close * 9) +
         'deg)';
-      grip.style.opacity = String(s(5.615, 5.73, t));
-      shade.style.opacity = String(s(5.65, 5.86, t) * 0.92);
+      grip.style.opacity = String(s(5.757, 5.842, t));
+      shade.style.opacity = String(s(5.75, 5.885, t) * 0.92);
       shade.style.width = size * 0.211 * v.height + 'px';
       shade.style.left = (0.5 + cx / w) * 100 + '%';
       shade.style.top = (0.5 - palmY / 10) * 100 + '%';
@@ -159,7 +175,7 @@ export function world(canvas, gl) {
     root.position.set(x, y, 0);
     const pour = s(3.58, 3.87, t) * (1 - s(4.09, 4.38, t));
     const blend = s(3.64, 4.28, t);
-    cup.update(t, tm, split, lift, pour, blend);
+    cup.update(t, tm, split, lift, pour, blend, mobile);
     spout
       .set(0, (0.92 + blend * 0.17) * tall, 0)
       .applyEuler(root.rotation)

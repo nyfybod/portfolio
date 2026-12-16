@@ -62,28 +62,15 @@ export function textures() {
   return result;
 }
 // Text and the eight rays are printed in cylindrical coordinates on the paper.
-export function inkTexture(name = '') {
+export function inkTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 1024;
   const g = canvas.getContext('2d');
   g.fillStyle = 'black';
   g.fillRect(0, 0, 1024, 1024);
   g.fillStyle = 'white';
-  if (name) {
-    g.save();
-    g.font = '600 262px Caveat, Inter, sans-serif';
-    g.textAlign = 'center';
-    g.translate(512, 241);
-    g.rotate(-0.048);
-    const metric = g.measureText(name);
-    const scale = Math.min(1, 905 / metric.width);
-    g.scale(scale, Math.min(1, 0.34 + scale));
-    g.fillText(name, 0, 0);
-    g.restore();
-  }
   g.save();
-  g.translate(512, name ? 530 : 391);
-  if (name) g.scale(0.6, 0.6);
+  g.translate(512, 391);
   for (let i = 0; i < 4; i++) {
     g.fillRect(-66, -296, 132, 592);
     g.rotate(PI / 4);

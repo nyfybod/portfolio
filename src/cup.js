@@ -1,3 +1,4 @@
+import { makeSticker, labelShadow } from './sticker.js';
 import { recipe } from './experience.js';
 import * as T from 'three';
 import { u, add, lathe, shader, inkTexture, TAU, PI, rand, sin, cos, mix, s } from './core.js';
@@ -28,10 +29,11 @@ vec3 copper(vec3 n, float h, float fiber){
 `;
 const paper =
   dissolve +
+  labelShadow +
   gloss +
   `
 uniform sampler2D ink;
-uniform float cover,printOffset;
+uniform float cover,printOffset,compact;
 uniform vec3 flavor;
 uniform float oat;
 
@@ -59,6 +61,11 @@ void main(){
  paper*=.62+.38*smoothstep(-1.45,-1.34,h);
  paper+=vec3(.058,.034,.023)*fiber+grain*.021;
  vec2 p=vec2(t/2.04+.5,(h+.13-printOffset)/1.9+.5);
+ // Scale the star down to make room while keeping the wordmark fixed.
+ if(p.y>.30){
+   p=(p-vec2(.5,.618-.136*compact))/(1.-.4*compact)+vec2(.5,.618);
+   p.y=max(.30,p.y);
+ }
  float print=texture2D(ink,clamp(p,0.,1.)).r*(1.-smoothstep(1.0,1.015,abs(t)));
  vec3 gold=copper(n,h,grain+fiber);
  paper+=vec3(.11,.054,.03)*oat*sat(.5+shade*.5);
@@ -67,6 +74,7 @@ void main(){
 
  float hem=1.-smoothstep(.006,.011,abs(h+1.328));
  vec3 col=mix(paper,gold,max(print,hem*.74));
+ if(contact>0.)col*=1.-shadowOnCup(t,h);
  if(h>1.076)col=mix(vec3(.33,.19,.1),vec3(.93,.738,.5),.72*shade+.28*rim);
  if(!gl_FrontFacing) col=vec3(.13,.058,.031)+vec3(.30,.16,.074)*smoothstep(.72,1.15,h);
  gl_FragColor=vec4(col,1.);
@@ -155,7 +163,9 @@ export function makeCup(scene, tex, time) {
     blend = u(0),
     pour = u(0),
     ink = u(inkTexture());
-  let printed = '';
+  const sticker = makeSticker(root),
+    compact = u(0);
+  const { pressure, contact } = sticker;
   const flavor = u(new T.Vector3()),
     oat = u(0),
     drink = u(0);
@@ -165,7 +175,10 @@ export function makeCup(scene, tex, time) {
     [1, 0.87, 0.63],
     [0.92, 0.166, 0.22],
   ];
-  const shell = shader({ time, split, cover, printOffset, ink, flavor, oat }, paper);
+  const shell = shader(
+    { time, split, cover, printOffset, ink, flavor, oat, compact, pressure, contact },
+    paper,
+  );
   const cap = shader({ time, split }, plastic);
   lathe(
     root,
@@ -288,13 +301,9 @@ export function makeCup(scene, tex, time) {
   return {
     root,
     lid,
-    update(t, tm, diss, lift, milkAmount, latteAmount) {
-      const name = t > 3 ? recipe.name : '';
-      if (printed !== name) {
-        ink.value.dispose();
-        ink.value = inkTexture(name);
-        printed = name;
-      }
+    update(t, tm, diss, lift, milkAmount, latteAmount, mobile) {
+      compact.value = s(5.01, 5.238, t);
+      sticker.update(t, recipe.name, mobile);
       flavor.value.fromArray(flavors[t > 3 ? recipe.syrup : 0]);
       oat.value = t > 3 ? recipe.milk * 0.5 : 0;
       drink.value = recipe.coffee;
@@ -303,7 +312,7 @@ export function makeCup(scene, tex, time) {
       lid.position.y = lift;
       lid.rotation.z = -lift * 0.04;
       cover.value = 1 - s(0, 0.15, lift);
-      printOffset.value = (name ? 0.075 : 0.156) * s(5.36, 5.57, t);
+      printOffset.value = 0.075 * s(5.55, 5.76, t);
       surface.visible = t > 3.18 && lift > 0.008;
       surface.position.y = 0.87 + 0.205 * latteAmount;
       blend.value = latteAmount;

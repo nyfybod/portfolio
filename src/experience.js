@@ -63,9 +63,9 @@ export function experience({ go, redraw, stopPlay, reduced }) {
       const limit = matchMedia('(max-aspect-ratio:19/20)').matches ? 83 : 38;
       end.style.setProperty('--name-limit', (limit * 100) / c.measureText(guest + ',').width + 'vw');
       c.font = '600 100px Caveat, Inter, sans-serif';
-      $('#flat-drink').style.setProperty(
+      sign.style.setProperty(
         '--ink-size',
-        Math.min(14, 6350 / c.measureText(guest).width) + 'cqw',
+        Math.min(6.7, 3650 / Math.max(1, c.measureText(guest).width)) + 'cqw',
       );
     }
   }
@@ -149,12 +149,8 @@ export function experience({ go, redraw, stopPlay, reduced }) {
         btn.setAttribute('aria-pressed', recipe[row.key] === i);
       }),
     );
-    $('#flat-drink span').textContent = recipe.name;
-    all('#flat-drink img').forEach((img, i) => {
-      img.hidden = i !== Number(!!recipe.name);
-      img.style.filter =
-        'sepia(' + recipe.milk * 0.26 + ') hue-rotate(' + [-2, -16, 10, -33][recipe.syrup] + 'deg)';
-    });
+    $('#flat-drink img').style.filter =
+      'sepia(' + recipe.milk * 0.26 + ') hue-rotate(' + [-2, -16, 10, -33][recipe.syrup] + 'deg)';
     $('#flat-drink').style.setProperty('--height', [1, 1.1, 0.82][recipe.coffee]);
     redraw();
   }

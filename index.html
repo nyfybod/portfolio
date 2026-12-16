@@ -20,11 +20,11 @@
     }
     syncStarTheme();
   </script>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
   <script defer src="js/gsap.min.js"></script>
   <script defer src="js/ScrollTrigger.min.js"></script>
   <script defer src="js/ScrollToPlugin.min.js"></script>
-  <script defer src="js/main.js?v=3"></script>
+  <script defer src="js/main.js?v=4"></script>
 </head>
 <body>
   <div class="loader" role="status" aria-label="Загружаем StarMoscow"><span></span>StarMoscow</div>
@@ -104,11 +104,10 @@
         <picture><source media="(max-aspect-ratio: 19/20)" srcset="assets/framem3.webp"><img alt="" src="assets/frame3.webp"></picture>
         <picture><source media="(max-aspect-ratio: 19/20)" srcset="assets/framem4.webp"><img alt="" src="assets/frame4.webp"></picture>
         <picture><source media="(max-aspect-ratio: 19/20)" srcset="assets/framem5.webp"><img alt="" src="assets/frame5.webp"></picture>
-        <picture><source media="(max-aspect-ratio: 19/20)" srcset="assets/framem6.webp"><img alt="" src="assets/frame6.webp"></picture>
+        <picture><source media="(max-aspect-ratio: 19/20)" srcset="assets/signedm6.webp"><img alt="" src="assets/signed6.webp"></picture>
       </template>
       <template id="signed">
         <picture><source media="(max-aspect-ratio: 19/20)" srcset="assets/signedm5.webp"><img alt="" src="assets/signed5.webp"></picture>
-        <picture><source media="(max-aspect-ratio: 19/20)" srcset="assets/signedm6.webp"><img alt="" src="assets/signed6.webp"></picture>
       </template>
       <section class="scene story">
         <div class="copy">
@@ -144,7 +143,7 @@
           </div>
         </div>
         <div id="builder" hidden>
-          <div class="builder-title"><strong>Ваш кофе</strong><input maxlength="18" id="signature" type="text" placeholder="Имя на стакане" aria-label="Имя на стакане" autocomplete="off"></div>
+          <div class="builder-title"><strong>Ваш кофе</strong><input maxlength="18" id="signature" type="text" placeholder="Ваше имя" aria-label="Имя на наклейке" autocomplete="off"></div>
           <div class="variants"></div>
           <div class="recipe-actions"><button class="pill done">Готово<svg aria-hidden="true"><use href="#arrow"/></svg></button><span class="total" aria-live="polite"></span></div>
         </div>
@@ -153,8 +152,6 @@
         </div>
         <div id="flat-drink" hidden aria-hidden="true">
           <img alt="" src="assets/preview.webp" loading="lazy">
-          <img alt="" src="assets/preview-name.webp" loading="lazy" hidden>
-          <span></span>
         </div>
       </section>
       <section class="scene story finish">

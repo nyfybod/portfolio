@@ -1,3 +1,4 @@
+import { labelStock } from './sticker.js';
 import { experience, recipe, mapView } from './experience.js';
 import { soundtrack } from './sound.js';
 import steam from '../assets/steam.webp';
@@ -52,10 +53,11 @@ function go(index) {
     arrived();
     return;
   }
+  const labeling = idx === 6 && state.t >= 4.5 && state.t < 5.55;
   gsap.to(window, {
-    duration: 0.98 + Math.min(1.35, 0.27 * Math.abs(state.t - idx)),
+    duration: labeling ? 2.92 : 0.98 + Math.min(1.35, 0.27 * Math.abs(state.t - idx)),
     scrollTo: { y: target, autoKill: true },
-    ease: 'power2.inOut',
+    ease: labeling ? 'sine.inOut' : 'power2.inOut',
     onComplete: arrived,
   });
 }
@@ -223,7 +225,7 @@ function playAll() {
       travel,
       {
         v: n,
-        duration: Math.max(0.5, (n - pos) * (n === 6 ? 3.5 : 2.72)),
+        duration: Math.max(0.5, (n - pos) * (n === 6 ? 4.8 : 2.72)),
         ease: 'sine.inOut',
         onUpdate: () => {
           window.scrollTo(0, Math.round(travel.v * steps[1].offsetTop));
@@ -277,7 +279,12 @@ function composition(t) {
   sky.style.opacity = 1 - s(0.86, 1, t) + s(5, 5.15, t);
   stories.forEach((el, i) => {
     const delta = t - i,
-      alpha = 1 - s(0.158, [2, 4].includes(i) && delta > 0 ? 0.257 : 0.427, Math.abs(delta));
+      alpha =
+        i === 5 && delta > 0
+          ? 1 - s(0.006, 0.128, delta)
+          : i === 6
+            ? s(5.742, 5.935, t)
+            : 1 - s(0.158, [2, 4].includes(i) && delta > 0 ? 0.257 : 0.427, Math.abs(delta));
     el.style.opacity = alpha;
     el.style.visibility = alpha > 0.002 ? 'visible' : 'hidden';
     if (alpha > 0.002) el.style.transform = 'translate3d(0,' + -delta * 15 + 'vh,0)';
@@ -302,46 +309,52 @@ function resize() {
   lastT = -1;
 }
 const stills = $('#stills');
-let lastSignature;
 const portrait = matchMedia('(max-aspect-ratio: 19/20)');
-// The fallback pen layer has the same dimensions and object-fit as its still.
-function signFrames() {
+let lastSignature, stock, sheet, finalSheet, compactFrame;
+// The printed stock uses the same coordinate system as the two fallback renders.
+function labelFrame(canvas, final, progress) {
+  const mobile = portrait.matches;
+  const [x, y, angle, width] = mobile
+    ? final
+      ? [271, 367, -0.045, 184]
+      : [278, 352, 0.114, 222]
+    : final
+      ? [965, 307, -0.045, 234]
+      : [972, 366, 0.114, 280];
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (progress <= 0) return;
+  const flight = 1 - s(0.08, 0.72, progress);
+  const seal = s(0.59, 1, progress);
+  ctx.save();
+  ctx.translate(x - flight * width * 0.85, y - flight * width * 0.75);
+  ctx.rotate(angle - 0.43 * flight);
+  ctx.globalAlpha = s(0, 0.27, progress);
+  ctx.shadowColor = '#210d05b0';
+  ctx.shadowBlur = 6 + flight * 18;
+  ctx.shadowOffsetY = 3 + flight * 13;
+  const w = width * (1 + 0.18 * (1 - seal)),
+    h = width * 0.34;
+  ctx.drawImage(stock, -w / 2, -h / 2, w, h);
+  ctx.restore();
+}
+function signFrames(t) {
+  if (t < 4.2) return;
   const mobile = portrait.matches;
   const key = (mobile ? 'm' : 'd') + recipe.name;
-  if (key === lastSignature) return;
-  lastSignature = key;
-  const frames = $(recipe.name ? '#signed' : '#frames').content.children;
-  // Print origin, tilt and available width in the two original render sizes.
-  const layout = mobile
-    ? [
-        [278, 359, 0.126, 208],
-        [272, 368, -0.022, 170],
-      ]
-    : [
-        [973, 375, 0.126, 261],
-        [966, 308, -0.022, 214],
-      ];
-  layout.forEach(([x, y, angle, width], idx) => {
-    const holder = stills.children[5 + idx];
-    holder.replaceChildren(frames[frames.length - 2 + idx].cloneNode(true));
-    if (!recipe.name) return;
-    const ink = document.createElement('canvas');
-    ink.width = mobile ? 540 : 1360;
-    ink.height = mobile ? 1100 : 850;
-    const pen = ink.getContext('2d');
-    pen.translate(x, y);
-    pen.rotate(angle);
-    pen.font = '600 ' + width * 0.235 + 'px Caveat, Inter, sans-serif';
-    pen.textAlign = 'center';
-    pen.textBaseline = 'middle';
-    const foil = pen.createLinearGradient(-width / 2, 0, width / 2, 0);
-    foil.addColorStop(0, '#ffd9a1');
-    foil.addColorStop(0.6, '#ce8848');
-    foil.addColorStop(1, '#ffdea5');
-    pen.fillStyle = foil;
-    pen.fillText(recipe.name, 0, 0, width);
-    holder.append(ink);
-  });
+  if (key !== lastSignature) {
+    lastSignature = key;
+    stock = labelStock(recipe.name);
+    for (const canvas of [sheet, finalSheet]) {
+      canvas.width = mobile ? 540 : 1360;
+      canvas.height = mobile ? 1100 : 850;
+    }
+    labelFrame(finalSheet, true, 1);
+  }
+  if (t < 5.96) {
+    compactFrame.style.opacity = s(5.03, 5.19, t);
+    labelFrame(sheet, false, clamp((t - 5.06) / 0.415));
+  }
 }
 function fallback() {
   document.body.dataset.ready = 'static';
@@ -357,13 +370,24 @@ function fallback() {
       return holder;
     }),
   );
+  sheet = document.createElement('canvas');
+  finalSheet = document.createElement('canvas');
+  compactFrame = $('#signed').content.firstElementChild.cloneNode(true);
+  compactFrame.style.opacity = 0;
+  stills.children[5].append(compactFrame, sheet);
+  stills.children[6].append(finalSheet);
 }
 function draw(t, elapsed, drop = 1, x = 0, y = 0) {
   composition(t);
   if (renderApp) renderApp.render(t, elapsed, drop, x, y, pointer && !reduced.matches);
   else {
-    signFrames();
+    signFrames(t);
     Array.from(stills.children).forEach((img, i) => (img.style.opacity = 1 - s(0.1, 0.9, Math.abs(t - i))));
+    if (t >= 5) {
+      const cross = s(5.49, 5.945, t);
+      stills.children[5].style.opacity = 1 - cross;
+      stills.children[6].style.opacity = cross;
+    }
     if (recipe.building) stills.children[5].style.opacity = 0;
   }
 }

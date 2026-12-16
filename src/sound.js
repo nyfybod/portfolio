@@ -128,9 +128,16 @@ export function soundtrack(button) {
     }
   }
   function update(t) {
+    const previous = phase;
     phase = t;
     if (!enabled) return;
     const now = ctx.currentTime;
+    // A soft contact and short brush as the loose edge settles.
+    if (previous < 5.28 && t >= 5.28 && t < 5.52 && t - previous < 0.26) {
+      air(envelope(bus, now, 0.14, 0.12, 0.004), 920, 0.84, now, 0.13);
+      tone('sine', 234, now, envelope(bus, now, 0.1, 0.095, 0.003), 0.1, 112);
+      air(envelope(bus, now, 0.068, 0.36, 0.15), 3800, 0.74, now, 0.37);
+    }
     grinder.gain.setTargetAtTime(0.097 * s(1.33, 1.86, t) * (1 - s(2.07, 2.58, t)), now, 0.11);
     stream.gain.setTargetAtTime(0.112 * s(3.54, 3.83, t) * (1 - s(4.09, 4.41, t)), now, 0.12);
   }
