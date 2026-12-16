@@ -696,25 +696,6 @@ time,
 [data-index='5'] h2 {
   color: #ffdfbf;
 }
-.hand,
-.contact {
-  position: absolute;
-  top: 0;
-  left: 0;
-  opacity: 0;
-}
-.hand img {
-  width: 100%;
-  height: auto;
-}
-.contact {
-  translate: -50% -50%;
-  aspect-ratio: 4/1;
-  border-radius: 100%;
-  background: radial-gradient(ellipse at center, #140603f5 17%, #240a03cd 40%, transparent 71%);
-  filter: blur(3px);
-  mix-blend-mode: multiply;
-}
 #world {
   display: block;
 }
@@ -1382,53 +1363,60 @@ body:has(dialog[open]) .viewport {
     mask-image: linear-gradient(to right, transparent 0.3%, black 9%, black 91%, transparent 99.7%);
   }
 }
-.hand {
-  transform-origin: 36% 45.56%;
-}
+/* One photograph straddles the canvas. Only the curling tips occlude the paper. */
+.hand,
 .grip {
   position: absolute;
-  opacity: 0;
   top: 0;
   left: 0;
-  transform-origin: 35% 50%;
-  filter: drop-shadow(0 5px 6px #1406029e);
+  opacity: 0;
+  transform-origin: 0 0;
+  width: 1122px;
+  height: 1402px;
+  pointer-events: none;
 }
+.hand img,
 .grip img {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
+  height: 100%;
 }
-.grip > img {
-  clip-path: polygon(
-    0 0,
-    26% 0,
-    29% 11%,
-    34% 13.4%,
-    41% 17%,
-    45% 20%,
-    49% 24%,
-    54% 30%,
-    60% 30%,
-    100% 0,
-    100% 100%,
-    0 100%
+.hand {
+  filter: brightness(0.77) saturate(0.83);
+  mask-image:
+    linear-gradient(black 86%, transparent 100%), linear-gradient(to right, black 87%, transparent 100%);
+  mask-composite: intersect;
+}
+.grip {
+  filter: brightness(0.79) saturate(0.83);
+  mask-image: linear-gradient(
+    to right,
+    black calc(20% - var(--open)),
+    transparent calc(21% - var(--open)),
+    transparent calc(55% + var(--open)),
+    black calc(57% + var(--open))
   );
 }
-:is(.grip, .hand) > div {
-  position: absolute;
-  left: 99.85%;
-  top: 0;
-  width: var(--extra);
-  height: 100%;
-  overflow: hidden;
+.fingers {
+  clip-path: path(
+    'M0 0 H148 Q262 159 158 250 C252 253 231 388 138 390 C248 377 251 520 163 517 C242 496 256 606 143 633 L87 651 L0 652 Z'
+  );
 }
-:is(.grip, .hand) > div img {
-  width: 810%;
-  height: 100%;
-  max-width: none;
-  transform: scaleX(-1);
+.thumb {
+  clip-path: path('M604 0 H798 L799 348 L736 325 Q700 291 665 235 L604 209 Z');
+  mask-image: linear-gradient(black 12%, transparent 22%);
 }
-
-/* The signature is drawn into a cylindrical texture, as well as the static preview. */
+@media (max-aspect-ratio: 19/20) {
+  .hand {
+    mask-image: linear-gradient(black 68%, transparent 88%);
+  }
+}
+@media (min-aspect-ratio: 19/20) {
+  .journey:not(.first) .actions {
+    filter: drop-shadow(0 1px 5px #1b0c05);
+  }
+}
 @font-face {
   font-family: Caveat;
   src: url('fonts/caveat-cyrillic-600-normal.woff2') format('woff2');

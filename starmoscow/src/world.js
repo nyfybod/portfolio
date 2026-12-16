@@ -28,8 +28,7 @@ export function world(canvas, gl) {
   const spout = new T.Vector3(),
     v = { mouseX: 0, mouseY: 0 };
   const grip = document.querySelector('.grip'),
-    hand = document.querySelector('.hand'),
-    shade = document.querySelector('.contact');
+    hand = document.querySelector('.hand');
   function resize(width, height, dpr) {
     const w = (v.w = (width * 10) / height);
     v.mobile = w < 9.5;
@@ -53,7 +52,6 @@ export function world(canvas, gl) {
     if (t < 5) {
       grip.style.opacity = 0;
       hand.style.opacity = 0;
-      shade.style.opacity = 0;
     }
     const root = cup.root;
     root.visible = t < 0.786 || t > 3.18;
@@ -88,34 +86,34 @@ export function world(canvas, gl) {
     } else {
       const enter = s(3.21, 3.98, t),
         rise = s(4.09, 4.94, t),
-        swirl = s(5.493, 5.897, t),
-        land = s(5.684, 5.875, t);
-      // Pause front-on for the label, then turn the signed cup into the hands.
+        present = s(5.46, 5.79, t),
+        hold = s(5.77, 5.982, t);
+      // Pause front-on for the label, then ease the cup into a side grip.
       const closeUp = s(5.014, 5.238, t) * (1 - s(5.464, 5.724, t));
       const still = s(4.53, 5.01, t) * (1 - s(5.01, 5.213, t));
       const press = s(5.256, 5.301, t) * (1 - s(5.301, 5.396, t));
       size =
-        cupSize * mix(0.858, 1, rise) * (1 + (mobile ? 0.24 : 0.138) * closeUp - 0.17 * s(5.48, 5.741, t));
+        cupSize *
+        mix(0.858, 1, rise) *
+        (1 + (mobile ? 0.24 : 0.138) * closeUp - (mobile ? 0.128 : 0.096) * present);
       x =
         cx * (1 - 0.79 * closeUp) -
         0.28 * sin(PI * s(5.18, 5.46, t)) +
-        sin(swirl * PI) * (mobile ? 0.33 : 0.79) +
         mouseX * 0.035 * still +
         0.056 * press;
       const y0 = mobile ? 0.91 : -1.06,
         y1 = mobile ? 1.33 : -0.03;
-      const target = mobile ? 1.045 : 0.38;
-      const sink = 0.108 * sin(PI * s(5.835, 5.974, t));
+      const target = mobile ? 1.22 : 0.43;
       y = mix(-9, mix(y0, y1, rise), enter) + 0.045 * sin(tm * 1.03) * still;
       y = mix(y, mobile ? 0.51 : -0.115, closeUp);
-      y = mix(y, target, land) + sin(PI * s(5.504, 5.875, t)) * (mobile ? 0.83 : 1.04) - sink - 0.045 * press;
-      rx = mix(0.4, 0.27, rise) - swirl * 0.11 + 0.033 * mouseY * still + 0.11 * sin(PI * swirl);
-      rz = -0.17 * rise * (1 - swirl) + 0.44 * sin(swirl * PI) - 0.02 * swirl + 0.026 * still * sin(tm);
+      y = mix(y, target, present) - 0.045 * press;
+      rx = mix(0.4, 0.27, rise) - present * 0.21 + 0.033 * mouseY * still;
+      rz = -0.17 * rise * (1 - present) - 0.014 * present + 0.026 * still * sin(tm);
       rx -= 0.116 * closeUp;
       rz += closeUp * (0.205 - 0.07 * s(5.244, 5.49, t)) - 0.035 * press;
       ry =
         closeUp * (0.095 + 0.564 * s(5.154, 5.305, t) - 0.78 * s(5.319, 5.485, t)) +
-        TAU * swirl -
+        0.025 * present -
         0.11 * sin(rise * PI) +
         0.128 * mouseX * still;
       lift = 6.9 * (1 - s(4.39, 4.976, t));
@@ -127,48 +125,23 @@ export function world(canvas, gl) {
       y = mix(y, mobile ? 2.36 : 0.045, edit);
       lift += edit * 7;
       if (mobile) size *= 1 - 0.385 * edit;
-      // The support plane runs through the palm's centre, 36% across the photograph.
-      const reach = 1 - s(5.54, 5.825, t);
-      const hold = s(5.78, 5.98, t);
-      const liftTogether = size * (0.116 + 0.028 * sin(1.43 * tm) + 0.006 * sin(2.91 * tm)) * hold;
-      y += liftTogether;
-      const palmY = target - 1.457 * size * tall - sink + liftTogether;
-      const armWidth = size * (mobile ? 5.79 : 5.95);
-      const armLeft = cx - armWidth * 0.36 + reach * armWidth * 0.82;
-      const armTop = palmY + armWidth * 0.186 - reach * 1.4;
-      hand.style.width = (armWidth * 10 * v.height) / 100 + 'px';
-      hand.style.setProperty(
-        '--extra',
-        Math.max(0, w / 2 - armLeft - armWidth + size * 0.28) * v.height * 0.1 + 'px',
-      );
-      hand.style.transform =
-        'translate3d(' +
-        (0.5 + armLeft / w) * v.width +
-        'px,' +
-        (0.5 - armTop * 0.1) * v.height +
-        'px,0) rotate(8deg)';
-      hand.style.opacity = String(1 - reach);
-      // The near hand closes after the base touches the supporting palm.
-      const close = s(5.757, 5.967, t);
-      const px = v.height * 0.1;
-      const width = 3.72 * size;
-      const left = cx - 0.974 * size + (1 - close) * (w * 0.5 - cx + size);
-      const top = target + (0.192 + (1 - tall) * 0.83) * size - sink + liftTogether - 0.46 * (1 - close);
-      grip.style.width = width * px + 'px';
-      grip.style.setProperty('--extra', Math.max(0, w / 2 - left - width + size * 0.35) * px + 'px');
-      grip.style.transform =
-        'translate3d(' +
-        (w / 2 + left) * px +
-        'px,' +
-        (5 - top) * px +
-        'px,0) rotate(' +
-        (-15 + close * 9) +
-        'deg)';
-      grip.style.opacity = String(s(5.757, 5.842, t));
-      shade.style.opacity = String(s(5.75, 5.885, t) * 0.92);
-      shade.style.width = size * 0.211 * v.height + 'px';
-      shade.style.left = (0.5 + cx / w) * 100 + '%';
-      shade.style.top = (0.5 - palmY / 10) * 100 + '%';
+      // Move the palm up behind the cup. Close the fingertips last, then
+      // raise the cup and hand as one, with no free fall or rebound.
+      const reach = 1 - s(5.51, 5.821, t);
+      const close = s(5.718, 5.875, t);
+      x += hold * (mobile ? -0.052 : 0.16);
+      y += hold * (0.232 + 0.036 * sin(1.38 * tm));
+      if (t >= 5) {
+        const px = v.height * 0.1;
+        const scale = (size * px) / 288;
+        const left = (w * 0.5 + x) * px - scale * 415 + reach * px * 0.82;
+        const top = (5 - y) * px - scale * 205 * tall + reach * px * 7.9;
+        const pose = 'translate3d(' + left + 'px,' + top + 'px,0) scale(' + scale + ',' + scale * tall + ')';
+        hand.style.transform = grip.style.transform = pose;
+        hand.style.opacity = String(s(5.525, 5.67, t));
+        grip.style.opacity = String(s(5.72, 5.804, t));
+        grip.style.setProperty('--open', 106 * (1 - close) + 'px');
+      }
     }
     root.scale.set(size, size * tall, size);
     root.rotation.set(rx, ry, rz, 'ZXY');

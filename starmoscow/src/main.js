@@ -317,10 +317,10 @@ function labelFrame(canvas, final, progress) {
   const mobile = portrait.matches;
   const [x, y, angle, width] = mobile
     ? final
-      ? [271, 367, -0.045, 184]
+      ? [266, 325, -0.018, 192]
       : [278, 352, 0.114, 222]
     : final
-      ? [965, 307, -0.045, 234]
+      ? [980, 280, -0.018, 251]
       : [972, 366, 0.114, 280];
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -532,7 +532,7 @@ async function start() {
       fallback();
       $('.hand').style.opacity = 0;
       $('.grip').style.opacity = 0;
-      $('.contact').style.opacity = 0;
+
       lastT = -1;
     },
     { once: true },

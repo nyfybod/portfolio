@@ -33,7 +33,7 @@ const paper =
   gloss +
   `
 uniform sampler2D ink;
-uniform float cover,printOffset,compact;
+uniform float cover,printOffset,compact,grasp;
 uniform vec3 flavor;
 uniform float oat;
 
@@ -75,6 +75,10 @@ void main(){
  float hem=1.-smoothstep(.006,.011,abs(h+1.328));
  vec3 col=mix(paper,gold,max(print,hem*.74));
  if(contact>0.)col*=1.-shadowOnCup(t,h);
+ if(grasp>0.){
+   float tips=band(h,.10,.245)+band(h,-.41,.23)+band(h,-.9,.23)+band(h,-1.23,.16);
+   col*=1.-grasp*min(.65,.55*band(t,-1.11,.38)*tips+.45*band(t,1.21,.34)*band(h,.15,.57));
+ }
  if(h>1.076)col=mix(vec3(.33,.19,.1),vec3(.93,.738,.5),.72*shade+.28*rim);
  if(!gl_FrontFacing) col=vec3(.13,.058,.031)+vec3(.30,.16,.074)*smoothstep(.72,1.15,h);
  gl_FragColor=vec4(col,1.);
@@ -175,8 +179,9 @@ export function makeCup(scene, tex, time, renderer, camera) {
     [1, 0.87, 0.63],
     [0.92, 0.166, 0.22],
   ];
+  const grasp = u(0);
   const shell = shader(
-    { time, split, cover, printOffset, ink, flavor, oat, compact, pressure, contact },
+    { time, split, cover, printOffset, ink, flavor, oat, compact, pressure, contact, grasp },
     paper,
   );
   const cap = shader({ time, split }, plastic);
@@ -303,6 +308,7 @@ export function makeCup(scene, tex, time, renderer, camera) {
     root,
     lid,
     update(t, tm, diss, lift, milkAmount, latteAmount, mobile) {
+      grasp.value = s(5.76, 5.87, t);
       compact.value = s(5.01, 5.238, t);
       sticker.update(t, recipe.name, mobile);
       flavor.value.fromArray(flavors[t > 3 ? recipe.syrup : 0]);
