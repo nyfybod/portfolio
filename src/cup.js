@@ -1,3 +1,4 @@
+import { recipe } from './experience.js';
 import * as T from 'three';
 import { u, add, lathe, shader, inkTexture, TAU, PI, rand, sin, cos, mix, s } from './core.js';
 
@@ -31,6 +32,9 @@ const paper =
   `
 uniform sampler2D ink;
 uniform float cover,printOffset;
+uniform vec3 flavor;
+uniform float oat;
+
 void main(){
  separate();
  vec3 n=normalize(N);
@@ -57,6 +61,10 @@ void main(){
  vec2 p=vec2(t/2.04+.5,(h+.13-printOffset)/1.9+.5);
  float print=texture2D(ink,clamp(p,0.,1.)).r*(1.-smoothstep(1.0,1.015,abs(t)));
  vec3 gold=copper(n,h,grain+fiber);
+ paper+=vec3(.11,.054,.03)*oat*sat(.5+shade*.5);
+ float ribbon=1.-smoothstep(.028,.04,abs(h+1.162+.046*cos(3.*t)));
+ paper=mix(paper,flavor.rgb*(.54+.62*shade),ribbon*.94*step(.0001,flavor.r));
+
  float hem=1.-smoothstep(.006,.011,abs(h+1.328));
  vec3 col=mix(paper,gold,max(print,hem*.74));
  if(h>1.076)col=mix(vec3(.33,.19,.1),vec3(.93,.738,.5),.72*shade+.28*rim);
@@ -90,7 +98,8 @@ void main(){
 }`;
 const coffee = `
 uniform sampler2D latte,crema;
-uniform float blend,pour;
+uniform float blend,pour,drink,oat;
+uniform vec3 flavor;
 void main(){
  vec2 d=P.xz;
  float r=length(d);
@@ -98,6 +107,14 @@ void main(){
  vec2 q=mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*d;
  vec3 base=texture2D(crema,vec2(.5)+vec2(.42,.52)*q).rgb;
  vec3 milk=texture2D(latte,vec2(.5)+q*vec2(.51,-.51)).rgb;
+ float darker=step(1.5,drink);
+ float light=step(.5,drink)*(1.-darker);
+ milk=mix(milk,milk*.41+base*.49,darker*.81);
+ milk+=vec3(.078,.132,.125)*light;
+ milk=mix(milk,vec3(.91,.67,.39)*milk,step(.45,oat)*(1.-step(.82,oat))*.77);
+ milk=mix(milk,vec3(1.,.959,.887),step(.82,oat)*.24);
+ float lines=smoothstep(.86,.99,cos(r*41.-atan(q.y,q.x)*2.))*smoothstep(.34,.52,r)*(1.-smoothstep(.81,.87,r));
+ milk=mix(milk,flavor*.9,lines*step(.0001,flavor.r)*.88);
  vec3 c=mix(base,milk,blend);
  c+=vec3(.79,.62,.39)*exp(-6.*r)*pour;
  c=mix(c,vec3(1.,.945,.84),pour*(1.-smoothstep(.15,.295+.038*sin(atan(d.y,d.x)*3.+time*3.),r)));
@@ -119,11 +136,13 @@ const streamVertex = `
   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
  }`;
 const milk = `
+uniform float oat;
  void main(){
   vec3 n=normalize(N);
   float lit=dot(n,key);
   vec3 c=vec3(1.,.932,.82)*(.864+.215*lit);
   c+=vec3(.127,.105,.088)*(spec(n,key,14.)+pow(1.-abs(n.z),3.));
+  c*=mix(vec3(1.),vec3(.98,.838,.707),oat*(1.-step(.82,oat)));
   c+=.018*sin(V.x*57.+P.y+time);
   gl_FragColor=vec4(c,1.);
  }`;
@@ -136,7 +155,17 @@ export function makeCup(scene, tex, time) {
     blend = u(0),
     pour = u(0),
     ink = u(inkTexture());
-  const shell = shader({ time, split, cover, printOffset, ink }, paper);
+  let printed = '';
+  const flavor = u(new T.Vector3()),
+    oat = u(0),
+    drink = u(0);
+  const flavors = [
+    [0, 0, 0],
+    [0.99, 0.53, 0.112],
+    [1, 0.87, 0.63],
+    [0.92, 0.166, 0.22],
+  ];
+  const shell = shader({ time, split, cover, printOffset, ink, flavor, oat }, paper);
   const cap = shader({ time, split }, plastic);
   lathe(
     root,
@@ -224,23 +253,23 @@ export function makeCup(scene, tex, time) {
       [0.68, -0.009],
       [0, -0.009],
     ],
-    shader({ ...tex, blend, pour, time }, coffee),
+    shader({ ...tex, blend, pour, time, flavor, oat, drink }, coffee),
     112,
   );
   const stream = add(root),
-    liquid = shader({ time }, milk);
+    liquid = shader({ time, oat }, milk);
   const geo = new T.PlaneGeometry(1, 1, 24, 80),
     pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++)
     pos.setXYZ(i, geo.attributes.uv.getX(i) * TAU, geo.attributes.uv.getY(i) * 5, 0);
-  const jet = add(stream, geo, shader({ time }, milk, streamVertex));
+  const jet = add(stream, geo, shader({ time, oat }, milk, streamVertex));
   jet.frustumCulled = false;
   const dropGeo = new T.SphereGeometry(1, 12, 9);
-  const drops = Array.from({ length: 12 }, (_, i) => ({
+  const drops = Array.from({ length: 27 }, (_, i) => ({
     obj: add(stream, dropGeo, liquid),
     a: rand() * TAU,
     phase: rand(),
-    size: rand() * 0.019 + 0.009,
+    size: rand() * 0.023 + 0.008,
   }));
   const splash = lathe(
     stream,
@@ -260,12 +289,21 @@ export function makeCup(scene, tex, time) {
     root,
     lid,
     update(t, tm, diss, lift, milkAmount, latteAmount) {
+      const name = t > 3 ? recipe.name : '';
+      if (printed !== name) {
+        ink.value.dispose();
+        ink.value = inkTexture(name);
+        printed = name;
+      }
+      flavor.value.fromArray(flavors[t > 3 ? recipe.syrup : 0]);
+      oat.value = t > 3 ? recipe.milk * 0.5 : 0;
+      drink.value = recipe.coffee;
       split.value = diss;
       lid.visible = lift < 6.2;
       lid.position.y = lift;
       lid.rotation.z = -lift * 0.04;
       cover.value = 1 - s(0, 0.15, lift);
-      printOffset.value = 0.156 * s(5.36, 5.57, t);
+      printOffset.value = (name ? 0.075 : 0.156) * s(5.36, 5.57, t);
       surface.visible = t > 3.18 && lift > 0.008;
       surface.position.y = 0.87 + 0.205 * latteAmount;
       blend.value = latteAmount;
@@ -278,9 +316,9 @@ export function makeCup(scene, tex, time) {
         splash.rotation.x = root.rotation.x;
         splash.scale.setScalar(0.98 + 0.045 * sin(tm * 13));
         drops.forEach(({ obj, a, phase, size }) => {
-          const f = (phase + tm * (0.95 + size * 10)) % 1;
-          const h = (0.14 + size * 9) * 4 * f * (1 - f);
-          const r = 0.115 + f * (0.22 + size * 11);
+          const f = (phase + tm * (0.53 + size * 8)) % 1;
+          const h = (0.24 + size * 14) * 4 * f * (1 - f);
+          const r = 0.115 + f * (0.37 + size * 11);
           obj.position.set(sin(a) * r, h - 0.36 * cos(a) * r, cos(a) * r);
           obj.scale.set(size, size * (1 + Math.abs(1 - 2 * f)), size);
         });

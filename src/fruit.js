@@ -63,7 +63,7 @@ const fruitVertex = `
  }`;
 const fruitShader = `
  uniform sampler2D roastmap;
- uniform float roast,variant,burn,studio;
+ uniform float roast,variant,burn,studio,heat;
  varying float fissure;
  void main(){
   vec3 n=normalize(N);
@@ -107,6 +107,10 @@ const fruitShader = `
    bean+=vec3(1.,.618,.293)*(.68*back+.83*rim*max(n.y+.55*n.x,0.))*(1.-fissure);
    bean+=vec3(.235,.141,.088)*rim;
    bean*=mix(.96,1.24,studio);
+   // Sweeping incandescent line in the seed crease as the sugars caramelise.
+   float ember=smoothstep(.35,.76,fissure)*(.56+.44*noise(27.*P.xy+time*.86));
+   bean+=vec3(.34,.235,.085)*heat;
+   bean+=vec3(1.,.326,.024)*heat*(ember*1.9+rim*.78);
    c=mix(c,bean,roast);
   }
   gl_FragColor=vec4(c,1.);
@@ -195,6 +199,7 @@ export function makeFruit(scene, tex, time) {
       roast: u(1),
       burn: u(0),
       studio: u(1),
+      heat: u(0),
     };
     const mat = shader(values, fruitShader, fruitVertex, { side: T.FrontSide });
     const obj = add(parent, i < 2 ? detail : i < 7 ? medium : small, mat);
@@ -229,6 +234,19 @@ export function makeFruit(scene, tex, time) {
     [0.899, 0.545, 0.23, 0.65, -0.29, 0.21],
     [1.01, 0.821, 0.35, -0.21, 0.42, 1.24],
   ];
+  function deflect(obj, v, amount) {
+    if (!v.pointer || amount <= 0) return;
+    const dx =
+      obj.position.x +
+      obj.parent.position.x / obj.parent.scale.x -
+      (v.mouseX * v.w * 0.5) / obj.parent.scale.x;
+    const dy =
+      obj.position.y + obj.parent.position.y / obj.parent.scale.y - (v.mouseY * 5) / obj.parent.scale.y;
+    const d = Math.hypot(dx, dy),
+      push = (amount * (1 - s(0.05, 1.65, d))) / Math.max(0.18, d);
+    obj.position.x += dx * push;
+    obj.position.y += dy * push;
+  }
   return function update(t, tm, v) {
     const { w, mobile, fx, fy, fit, mouseX, mouseY } = v;
     opening.visible = t < 0.71;
@@ -248,6 +266,8 @@ export function makeFruit(scene, tex, time) {
           angle + 0.15 * sin(tm * 0.8 + phase) + t * 2.2,
           'ZXY',
         );
+        obj.layers.set(i === 0 || i === 5 ? 1 : 0);
+        deflect(obj, v, (1 - k) * 0.63);
         values.studio.value = 1;
       });
     group.visible = t > 0.21 && t < 3.03;
@@ -286,6 +306,9 @@ export function makeFruit(scene, tex, time) {
         mix(a[4], b[4], roast) + 0.071 * cos(tm * 0.64 + phase) + spin + burn * 1.67,
         'ZXY',
       );
+      obj.layers.set((i === 9 || i === 10 || i === 8) && t >= 1.6 && t < 2.91 ? 1 : 0);
+      values.heat.value = s(1.34, 1.7, t) * (1 - s(1.73, 2.1, t));
+      deflect(obj, v, (i === 0 ? 0.14 : 0.74) * s(1.3, 1.92, t) * (1 - s(2.07, 2.29, t)));
       obj.scale.setScalar(radius);
       values.roast.value = roast;
       values.burn.value = burn;

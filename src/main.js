@@ -1,3 +1,5 @@
+import { experience, recipe, mapView } from './experience.js';
+import { soundtrack } from './sound.js';
 import steam from '../assets/steam.webp';
 import crema from '../assets/crema.webp';
 import latte from '../assets/latte.webp';
@@ -68,7 +70,7 @@ all('a[href^="#"]').forEach((a) =>
   }),
 );
 document.addEventListener('keydown', (e) => {
-  if ($('dialog[open]')) return;
+  if ($('dialog[open]') || e.target.matches('input')) return;
   if (topbar.classList.contains('nav-open')) {
     if (e.key === 'Escape') {
       navigation(false);
@@ -151,6 +153,10 @@ menu.onpointerup = (e) => {
 };
 
 function setChapter(index) {
+  if (active === 5 && index !== 5) ui.leave();
+  if (index !== 0 && document.activeElement === $('#guest')) $('#guest').blur();
+  if (index !== 5 && document.activeElement === $('#signature')) $('#signature').blur();
+
   active = index;
   if (!playback) playState(false);
   pager.classList.toggle('first', index === 0);
@@ -196,6 +202,7 @@ function playAll() {
     ScrollTrigger.getById('journey')?.getTween()?.progress(1);
     state.t = 0;
   }
+  if (recipe.building) ui.edit(false);
   playState(true);
   playback = gsap.timeline({
     onComplete: () => {
@@ -246,6 +253,16 @@ function composition(t) {
   lastProgress = t;
   const index = Math.round(t);
   if (active !== index) setChapter(index);
+  const passage = s(3.14, 3.405, t) * (1 - s(3.575, 3.87, t));
+  const closeUp = Math.max(
+    passage,
+    s(2.13, 2.32, t) * (1 - s(2.57, 2.88, t)),
+    s(4.09, 4.27, t) * (1 - s(4.35, 4.72, t)),
+  );
+  $('.scenery').style.setProperty('--passage', passage);
+  topbar.style.setProperty('--closeup', closeUp);
+  ui.title(t);
+  audio(t);
   layers.forEach((el, i) => {
     if (i === 0) return;
     el.style.opacity =
@@ -260,7 +277,7 @@ function composition(t) {
   sky.style.opacity = 1 - s(0.86, 1, t) + s(5, 5.15, t);
   stories.forEach((el, i) => {
     const delta = t - i,
-      alpha = 1 - s(0.194, 0.497, Math.abs(delta));
+      alpha = 1 - s(0.158, [2, 4].includes(i) && delta > 0 ? 0.257 : 0.427, Math.abs(delta));
     el.style.opacity = alpha;
     el.style.visibility = alpha > 0.002 ? 'visible' : 'hidden';
     if (alpha > 0.002) el.style.transform = 'translate3d(0,' + -delta * 15 + 'vh,0)';
@@ -285,17 +302,70 @@ function resize() {
   lastT = -1;
 }
 const stills = $('#stills');
+let lastSignature;
+const portrait = matchMedia('(max-aspect-ratio: 19/20)');
+// The fallback pen layer has the same dimensions and object-fit as its still.
+function signFrames() {
+  const mobile = portrait.matches;
+  const key = (mobile ? 'm' : 'd') + recipe.name;
+  if (key === lastSignature) return;
+  lastSignature = key;
+  const frames = $(recipe.name ? '#signed' : '#frames').content.children;
+  // Print origin, tilt and available width in the two original render sizes.
+  const layout = mobile
+    ? [
+        [278, 359, 0.126, 208],
+        [272, 368, -0.022, 170],
+      ]
+    : [
+        [973, 375, 0.126, 261],
+        [966, 308, -0.022, 214],
+      ];
+  layout.forEach(([x, y, angle, width], idx) => {
+    const holder = stills.children[5 + idx];
+    holder.replaceChildren(frames[frames.length - 2 + idx].cloneNode(true));
+    if (!recipe.name) return;
+    const ink = document.createElement('canvas');
+    ink.width = mobile ? 540 : 1360;
+    ink.height = mobile ? 1100 : 850;
+    const pen = ink.getContext('2d');
+    pen.translate(x, y);
+    pen.rotate(angle);
+    pen.font = '600 ' + width * 0.235 + 'px Caveat, Inter, sans-serif';
+    pen.textAlign = 'center';
+    pen.textBaseline = 'middle';
+    const foil = pen.createLinearGradient(-width / 2, 0, width / 2, 0);
+    foil.addColorStop(0, '#ffd9a1');
+    foil.addColorStop(0.6, '#ce8848');
+    foil.addColorStop(1, '#ffdea5');
+    pen.fillStyle = foil;
+    pen.fillText(recipe.name, 0, 0, width);
+    holder.append(ink);
+  });
+}
 function fallback() {
+  document.body.dataset.ready = 'static';
   renderApp = null;
+  $('#flat-drink').hidden = !recipe.building;
   canvas.hidden = true;
   stills.hidden = false;
-  stills.replaceChildren($('#frames').content.cloneNode(true));
+  lastSignature = undefined;
+  stills.replaceChildren(
+    ...Array.from($('#frames').content.children, (frame) => {
+      const holder = document.createElement('div');
+      holder.append(frame.cloneNode(true));
+      return holder;
+    }),
+  );
 }
 function draw(t, elapsed, drop = 1, x = 0, y = 0) {
   composition(t);
-  if (renderApp) renderApp.render(t, elapsed, drop, x, y);
-  else
+  if (renderApp) renderApp.render(t, elapsed, drop, x, y, pointer && !reduced.matches);
+  else {
+    signFrames();
     Array.from(stills.children).forEach((img, i) => (img.style.opacity = 1 - s(0.1, 0.9, Math.abs(t - i))));
+    if (recipe.building) stills.children[5].style.opacity = 0;
+  }
 }
 function frame() {
   if (document.hidden || $('dialog[open]') || topbar.classList.contains('nav-open')) return;
@@ -303,7 +373,7 @@ function frame() {
     dt = (now - clockStart) / 1000;
   const t = reduced.matches ? Math.round(state.t) : state.t;
   const moving = Math.abs(lastT - t) > 0.00015 || state.entrance < 1;
-  if (!moving && (now - lastDraw < 1000 / 32 || reduced.matches || t === 6 || !renderApp)) return;
+  if (!moving && (now - lastDraw < 1000 / 32 || reduced.matches || !renderApp)) return;
   lastDraw = now;
   tm += Math.min(0.075, Math.max(0, dt));
   clockStart = now;
@@ -318,8 +388,14 @@ function frame() {
   );
   lastT = t;
 }
+let pointer = false;
+document.addEventListener('pointerleave', () => {
+  pointer = false;
+  tx = ty = 0;
+});
 window.addEventListener('pointermove', (ev) => {
-  if (ev.pointerType === 'mouse') {
+  if (ev.pointerType !== 'touch') {
+    pointer = true;
     tx = (2 * ev.clientX) / innerWidth - 1;
     ty = 1 - (2 * ev.clientY) / innerHeight;
   }
@@ -329,18 +405,31 @@ reduced.addEventListener('change', () => {
   stopPlay();
   lastT = -1;
 });
+const audio = soundtrack($('#audio'));
+const ui = experience({
+  go,
+  stopPlay,
+  reduced,
+  redraw() {
+    lastT = -1;
+    lastProgress = undefined;
+  },
+});
+mapView();
 async function start() {
   // Embed GPU texture sources so WebGL can also sample them on file:// URLs.
   for (const [id, src] of Object.entries({ steam, crema, latte, roastmap }))
     document.getElementById(id).src = src;
-  await Promise.all([document.fonts.ready, ...all('#materials img').map((el) => el.decode())]);
+  const textures = await Promise.allSettled(all('#materials img').map((el) => el.decode()));
+  await Promise.allSettled([document.fonts.ready, document.fonts.load('600 64px Caveat', 'Москва Anna')]);
   let gl;
   try {
-    gl = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'high-performance' });
+    if (textures.every((item) => item.status === 'fulfilled'))
+      gl = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'high-performance' });
     if (gl) {
       const ext = gl.getExtension('WEBGL_debug_renderer_info');
       const cpu = ext && /swiftshader|llvmpipe|software/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL));
-      if (cpu) quality = 0.85;
+      if (cpu) quality = 0.73;
       renderApp = world(canvas, gl);
     }
   } catch (err) {
@@ -350,6 +439,31 @@ async function start() {
   resize();
   state.t = clamp(scrollY / (document.documentElement.scrollHeight - innerHeight)) * 6;
   const controlled = new URLSearchParams(location.search).has('studio');
+  if (!controlled && !reduced.matches && state.t < 0.01) {
+    const hero = $('h1'),
+      word = hero.textContent;
+    hero.setAttribute('aria-label', word);
+    hero.replaceChildren(
+      ...Array.from(word, (c) => {
+        const letter = document.createElement('span');
+        letter.setAttribute('aria-hidden', 'true');
+        letter.textContent = c;
+        letter.className = 'letter';
+        return letter;
+      }),
+    );
+    gsap.from(hero.children, {
+      duration: 0.66,
+      delay: 0.1,
+      stagger: 0.042,
+      opacity: 0,
+      yPercent: 22,
+      ease: 'power3.out',
+      onComplete: () => {
+        hero.textContent = word;
+      },
+    });
+  }
   if (!controlled) {
     if (!reduced.matches && state.t < 0.01 && renderApp) {
       state.entrance = 0;

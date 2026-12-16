@@ -8,14 +8,26 @@
   <title>StarMoscow — Кофе в ритме большого города</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/sky.webp" as="image" media="(min-aspect-ratio: 4/5)">
-  <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="assets/bean.webp" as="image">
+  <script>
+    try {document.documentElement.dataset.mode=localStorage.getItem('star.theme')||'auto'}catch{}
+    const moscowHour=()=> (new Date().getUTCHours()+3)%24;
+    function syncStarTheme(){
+      const {mode}=document.documentElement.dataset;
+      const isDay = mode==='day'||(mode!=='night'&&moscowHour()>=7&&moscowHour()<19);
+      document.documentElement.dataset.theme=isDay?'day':'night';
+      document.querySelector('meta[name=theme-color]').content=isDay?'#f8e9d8':'#130c09';
+    }
+    syncStarTheme();
+  </script>
+  <link rel="stylesheet" href="style.css?v=3">
   <script defer src="js/gsap.min.js"></script>
   <script defer src="js/ScrollTrigger.min.js"></script>
   <script defer src="js/ScrollToPlugin.min.js"></script>
-  <script defer src="js/main.js"></script>
+  <script defer src="js/main.js?v=3"></script>
 </head>
 <body>
+  <div class="loader" role="status" aria-label="Загружаем StarMoscow"><span></span>StarMoscow</div>
   <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="star" viewBox="0 0 40 40">
       <path d="M20 0v40M0 20h40M5.858 5.858l28.284 28.284m0-28.284L5.858 34.142" stroke="currentColor" stroke-width="8.5"/>
@@ -37,13 +49,29 @@
       <a href="#coffee">О кофе</a>
       <button data-modal="menu">Меню</button>
       <button data-modal="brew">Для дома</button>
+      <a class="make-link" href="#drink">Свой кофе</a>
       <button class="mobile-link" data-modal="cafe">Кофейня</button>
     </nav>
-    <button class="pill nav-cta" data-modal="cafe">Найти кофейню<svg class="ne" aria-hidden="true"><use href="#arrow"/></svg></button>
-    <button class="burger" aria-controls="navigation" aria-label="Открыть навигацию" aria-expanded="false"><span></span><span></span></button>
+    <div class="tools">
+      <button id="audio" aria-label="Включить джаз и звуки кофе" title="Включить джаз и звуки кофе" aria-pressed="false">
+        <svg viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-width="1.75" aria-hidden="true"><path d="M3 10v4"/><path d="M7.5 6v12"/><path d="M12 3v18"/><path d="M16.5 7v10"/><path d="M21 10v4"/><path class="mute" d="M3 3l18 18"/></svg>
+      </button>
+      <button id="light" title="Оформление" aria-label="Оформление" aria-expanded="false" aria-controls="modes">
+        <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <g class="sun"><circle cx="12" cy="12" r="4.6"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.3 4.3l1.5 1.5M18.2 18.2l1.5 1.5M4.3 19.7l1.5-1.5M18.2 5.8l1.5-1.5"/></g>
+          <path class="moon" d="M20.9 14.3A9.1 9.1 0 0 1 9.7 3.1a9.1 9.1 0 1 0 11.2 11.2Z"/>
+        </svg>
+      </button>
+      <div id="modes" role="group" aria-label="Оформление" hidden>
+        <button data-mode="auto">По Москве</button>
+        <button data-mode="day">День</button>
+        <button data-mode="night">Ночь</button>
+      </div>
+      <button class="pill nav-cta" data-modal="cafe">Найти кофейню<svg class="ne" aria-hidden="true"><use href="#arrow"/></svg></button>
+    </div><button class="burger" aria-controls="navigation" aria-label="Открыть навигацию" aria-expanded="false"><span></span><span></span></button>
   </header>
 
-    <div id="materials" hidden>
+  <div id="materials" hidden>
     <img id="roastmap" alt="">
     <img id="latte" alt="">
     <img id="crema" alt="">
@@ -55,13 +83,13 @@
     </div>
     <div class="viewport">
       <div class="scenery" aria-hidden="true">
-        <picture class="sky"><source media="(max-aspect-ratio: 4/5)" srcset="assets/portrait.webp"><img fetchpriority="high" src="assets/sky.webp" alt=""></picture>
+        <div class="sky"><picture class="daylight"><source media="(max-aspect-ratio: 4/5)" srcset="assets/day-portrait.webp"><img src="assets/day-sky.webp" alt=""></picture><picture class="twilight"><source media="(max-aspect-ratio: 4/5)" srcset="assets/portrait.webp"><img fetchpriority="high" src="assets/sky.webp" alt=""></picture><div class="fog"></div><div class="fog near"></div></div>
         <div class="cherry"></div><div class="umber"></div><div class="night"></div>
         <div class="cream"></div><div class="espresso"></div>
       </div>
       <section class="scene intro" aria-label="StarMoscow">
         <h1 lang="en">StarMoscow</h1>
-        <p>Кофе в ритме<br>большого города.</p>
+        <p>Кофе в ритме <br>большого города.</p>
       </section>
       <div class="hand" aria-hidden="true"><img src="assets/hand.webp" alt=""><div><img src="assets/hand.webp" alt=""></div></div>
       <div class="contact"></div>
@@ -70,13 +98,17 @@
       <div id="stills" hidden></div>
       <div class="lens" aria-hidden="true"></div>
       <template id="frames">
-<picture><source media="(max-aspect-ratio: 19/20)" srcset="assets/framem0.webp"><img alt="" src="assets/frame0.webp"></picture>
-<picture><source media="(max-aspect-ratio: 19/20)" srcset="assets/framem1.webp"><img alt="" src="assets/frame1.webp"></picture>
-<picture><source media="(max-aspect-ratio: 19/20)" srcset="assets/framem2.webp"><img alt="" src="assets/frame2.webp"></picture>
-<picture><source media="(max-aspect-ratio: 19/20)" srcset="assets/framem3.webp"><img alt="" src="assets/frame3.webp"></picture>
-<picture><source media="(max-aspect-ratio: 19/20)" srcset="assets/framem4.webp"><img alt="" src="assets/frame4.webp"></picture>
-<picture><source media="(max-aspect-ratio: 19/20)" srcset="assets/framem5.webp"><img alt="" src="assets/frame5.webp"></picture>
-<picture><source media="(max-aspect-ratio: 19/20)" srcset="assets/framem6.webp"><img alt="" src="assets/frame6.webp"></picture>
+        <picture><source media="(max-aspect-ratio: 19/20)" srcset="assets/framem0.webp"><img alt="" src="assets/frame0.webp"></picture>
+        <picture><source media="(max-aspect-ratio: 19/20)" srcset="assets/framem1.webp"><img alt="" src="assets/frame1.webp"></picture>
+        <picture><source media="(max-aspect-ratio: 19/20)" srcset="assets/framem2.webp"><img alt="" src="assets/frame2.webp"></picture>
+        <picture><source media="(max-aspect-ratio: 19/20)" srcset="assets/framem3.webp"><img alt="" src="assets/frame3.webp"></picture>
+        <picture><source media="(max-aspect-ratio: 19/20)" srcset="assets/framem4.webp"><img alt="" src="assets/frame4.webp"></picture>
+        <picture><source media="(max-aspect-ratio: 19/20)" srcset="assets/framem5.webp"><img alt="" src="assets/frame5.webp"></picture>
+        <picture><source media="(max-aspect-ratio: 19/20)" srcset="assets/framem6.webp"><img alt="" src="assets/frame6.webp"></picture>
+      </template>
+      <template id="signed">
+        <picture><source media="(max-aspect-ratio: 19/20)" srcset="assets/signedm5.webp"><img alt="" src="assets/signed5.webp"></picture>
+        <picture><source media="(max-aspect-ratio: 19/20)" srcset="assets/signedm6.webp"><img alt="" src="assets/signed6.webp"></picture>
       </template>
       <section class="scene story">
         <div class="copy">
@@ -103,10 +135,26 @@
           <p>Нежная пенка<br>на двойном эспрессо.</p>
         </div>
       </section>
-      <section class="scene story">
+      <section class="scene story custom">
         <div class="copy">
           <h2>Ваш кофе<br>готов.</h2>
-          <button class="pill" data-modal="menu">Смотреть меню<svg aria-hidden="true"><use href="#plus"/></svg></button>
+          <div class="choices">
+            <button class="pill customize" aria-expanded="false" aria-controls="builder">Собрать свой<svg aria-hidden="true"><use href="#plus"/></svg></button>
+            <button class="menu-link" data-modal="menu">Меню</button>
+          </div>
+        </div>
+        <div id="builder" hidden>
+          <div class="builder-title"><strong>Ваш кофе</strong><input maxlength="18" id="signature" type="text" placeholder="Имя на стакане" aria-label="Имя на стакане" autocomplete="off"></div>
+          <div class="variants"></div>
+          <div class="recipe-actions"><button class="pill done">Готово<svg aria-hidden="true"><use href="#arrow"/></svg></button><span class="total" aria-live="polite"></span></div>
+        </div>
+        <div id="spin" tabindex="0" role="slider" aria-label="Вращение стакана" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0">
+          <span><svg viewBox="0 0 34 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12c7-1 11-2 11-5S25 2 17 2 2 4 2 7s6 5 13 5m-3-3 3 3-3 3"/></svg>360°</span>
+        </div>
+        <div id="flat-drink" hidden aria-hidden="true">
+          <img alt="" src="assets/preview.webp" loading="lazy">
+          <img alt="" src="assets/preview-name.webp" loading="lazy" hidden>
+          <span></span>
         </div>
       </section>
       <section class="scene story finish">
@@ -116,6 +164,7 @@
         </div>
       </section>
       <div class="journey first">
+        <form class="personal" autocomplete="off"><input id="guest" type="text" maxlength="18" aria-label="Как вас зовут? Можно пропустить" placeholder="Как вас зовут?" enterkeyhint="done"><button type="submit" hidden>Продолжить</button></form>
         <div class="chapters" role="group" aria-label="Перейти к сцене">
           <a href="#start" aria-label="1. StarMoscow"></a>
           <a href="#coffee" aria-label="2. Ягоды"></a>
@@ -123,7 +172,7 @@
           <a href="#aroma" aria-label="4. Аромат"></a>
           <a href="#milk" aria-label="5. Молоко"></a>
           <a href="#drink" aria-label="6. Готовый кофе"></a>
-          <a href="#final" aria-label="7. Тёплого вечера"></a>
+          <a href="#final" aria-label="7. Ваш кофе в руках"></a>
         </div>
         <a class="round step" href="#coffee" aria-label="Следующая сцена"><svg class="down" aria-hidden="true"><use href="#arrow"/></svg></a>
         <div class="actions">
@@ -131,7 +180,10 @@
             <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" stroke="currentColor" stroke-width="1.5"/><path class="play-glyph" fill="currentColor" d="M13 10l9 6-9 6z"/><path class="pause-glyph" stroke="currentColor" stroke-width="3" d="M13 10v12M19 10v12"/></svg>
             <span>Смотреть</span>
           </button>
-          <span class="counter"><b>02</b> / 07</span>
+          <span class="counter"><svg aria-hidden="true" viewBox="0 0 28 34">
+              <clipPath id="progress-clip"><path d="M4 8h20l-3 23H7Z"/></clipPath>
+              <g clip-path="url(#progress-clip)"><path class="level" fill="currentColor" d="M2 7q6-3 12 0t12 0v30H2Z"/></g>
+              <path d="M4 8h20l-3 23H7ZM2 7l2-4h20l2 4Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"/></svg><b>02</b> / 07</span>
         </div>
       </div>
     </div>
@@ -175,11 +227,30 @@
       </div>
     </dialog>
   <dialog id="cafe" class="cafe" aria-labelledby="cafe-title"><button class="round close" aria-label="Закрыть"><svg aria-hidden="true"><use href="#plus"/></svg></button>
-      <div class="scene-back"><img src="assets/cafe.webp" alt="Вечерняя кофейня StarMoscow с подсвеченной витриной и столиками на улице" loading="lazy"></div>
+      <div class="atlas" aria-label="Схема кофеен в центре Москвы">
+        <div class="map-area">
+          <svg viewBox="0 0 680 400" aria-hidden="true" class="streets">
+          <defs><pattern id="block" width="57" height="73" patternUnits="userSpaceOnUse" patternTransform="rotate(-23)"><path d="M0 0H57V73H0Z" fill="none" stroke="currentColor" stroke-opacity=".09" stroke-width="3"/><path d="M7 8h42v24H7zm0 32h14v22H7zm23 0h18v22H30z" fill="currentColor" opacity=".045"/></pattern></defs>
+          <rect x="-500" y="-400" width="1680" height="1200" fill="url(#block)"/>
+          <path stroke="#819557" opacity=".42" stroke-width="37" d="M360 -130Q420 38 478 115T585 501"/>
+          <path d="M425 60Q444 127 484 141Q464 83 425 60Z" fill="#668e9d"/>
+          <g stroke="currentColor" opacity=".27" stroke-width="2">
+          <path d="M-50 150L122 81 265 41 460-44M65-40L280 420M200-10L252 120 372 470M250-75L382 221 321 422M318-60L352 35 524 368M148 502L91 260 30 157 12 86 M568-42L478 80 377 111 252 144 77 218M120 374L406 276 730 171M510-50L708 330M550 410L717 335M-35 405L283 292 403 261 550 193 584 85M-50 191L180 115 260 76 510 -17"/>
+          </g>
+          <g stroke="currentColor" stroke-width="5" opacity=".48">
+          <path d="M-170 345L122 282 297 224 394 184 522 146 890-2M100-72L384 13 472 -12 697-32M382 -120Q428 49 486 120T596 501M342 -120Q382 36 459 129T568 501M58-70L122 282 80 485"/>
+          </g>
+          <g fill="currentColor" font-size="15" font-weight="550" letter-spacing="-.5"><text x="144" y="188">Лубянка</text><text x="81" y="332">Китай-город</text><text x="398" y="42">Чистые пруды</text><text transform="translate(210 271) rotate(-19)">Маросейка</text><text transform="translate(461 190) rotate(-19)">Покровка</text><text x="319" y="359">Хохловка</text></g>
+          </svg>
+        </div>
+        <div class="zoom"><button aria-label="Приблизить">+</button><button aria-label="Отдалить">−</button></div>
+      </div>
       <div class="copy">
-        <h2 id="cafe-title">Увидимся за кофе.</h2>
-        <address class="detail">Москва, ул. Покровка, 17<br>Ежедневно с 8:00 до 22:00</address>
-        <a class="pill" href="https://yandex.ru/maps/213/moscow/?text=Москва%2C%20улица%20Покровка%2C%2017" target="_blank" rel="noopener noreferrer">Открыть на карте<svg class="ne" aria-hidden="true"><use href="#arrow"/></svg></a>
+        <h2 id="cafe-title">Кофейни Москвы</h2>
+        <div class="locations"></div>
+        <address class="detail"></address>
+        <a class="pill" target="_blank" rel="noopener noreferrer">Открыть на карте<svg class="ne" aria-hidden="true"><use href="#arrow"/></svg></a>
+        <small>Демо-проект · адреса условные</small>
       </div>
   </dialog>
   <dialog id="roast" aria-labelledby="roast-title">

@@ -6,7 +6,7 @@ import { u, add, shader, TAU, rand, sin, cos, mix, s } from './core.js';
 const volume = `
  uniform highp sampler3D field;
  uniform sampler2D steam;
- uniform float alpha,fall,viewX,warmth;
+ uniform float alpha,fall,viewX,warmth,flight;
  void main(){
   float y=P.y+.5;
   float x=P.x;
@@ -23,6 +23,8 @@ const volume = `
    vec2 f=v+vec2(z*viewX*.19+.032*sin(9.*y+3.*z-time*1.1),-.12*z*z);
    vec3 drift=texture(field,vec3(f.x*.21,(y-flow)*.28,.17*z+time*.009)+a*.037).rgb-.5;
    if(fall>0.)drift=mix(drift,texture(field,vec3(f.x*.21,(y+2.*flow)*.28,.17*z+time*.009)+a*.037).rgb-.5,fall);
+   f=.5+(f-vec2(0.,.5))*(1.+flight*z*.42)-vec2(.5,0.);
+   f.y+=flight*z*.16;
    f+=drift.xy*.084*shape+a.xy*.11*shape;
    vec2 st=vec2(f.x+.50+.11*z*sin(y*13.+time),f.y-.02*sin(time*.8+y*7.));
    float silk=texture2D(steam,st).r;
@@ -32,7 +34,7 @@ const volume = `
    float density=(silk*(1.+drift.x*.9)*exp(-17.*z*z)+cloud)*smoothstep(0.,.1,y);
    sum+=density*.26;
   }
-  float opacity=1.-exp(-sum*1.32);
+  float opacity=1.-exp(-sum*(1.32+flight*1.6));
   opacity*=smoothstep(0.,.078,y)*(1.-smoothstep(.77,1.,y))*(1.-smoothstep(.37,.5,abs(x)));
   vec3 color=mix(vec3(1.,.62,.31),vec3(1.,.815,.638),warmth);
   color=mix(color,vec3(1.,.961,.896),sat(sum));
@@ -54,6 +56,7 @@ export function makeSteam(scene, tex, time) {
     alpha: u(1),
     fall: u(0),
     warmth: u(0),
+    flight: u(0),
     viewX: u(0),
   };
   const mat = shader(uniforms, volume, undefined, {
@@ -66,13 +69,14 @@ export function makeSteam(scene, tex, time) {
   return (t, tm, v, spout) => {
     plume.visible = t > 2.22 && t < 5.13;
     if (!plume.visible) return;
-    const gather = s(3.12, 3.98, t),
+    const gather = s(3.5, 3.99, t),
       small = s(4.18, 5.1, t);
     const height = mix(10.9 * v.steamSize, 5.65, gather) * (1 - 0.36 * small);
     const w = mix(7 * v.steamSize, 3.8, gather) * (1 - 0.36 * small);
     const y = mix(v.fy - 5.22 * v.steamSize, spout.y - 0.18, gather);
     plume.position.set(mix(v.fx, spout.x, gather), y + height * 0.5, 0.34);
     plume.scale.set(w, height, 1.3);
+    uniforms.flight.value = v.flight;
     uniforms.fall.value = gather;
     uniforms.warmth.value = s(2.42, 3.04, t);
     uniforms.viewX.value = v.mouseX + sin(tm * 0.46) * 0.26;
@@ -93,7 +97,7 @@ const sparksF = `
  varying vec3 color;
  void main(){
  float r=length(gl_PointCoord-.5);
- gl_FragColor=vec4(color,(1.-smoothstep(.10,.50,r))*.89);
+ gl_FragColor=vec4(color+(1.-smoothstep(.0,.17,r))*.38,(1.-smoothstep(.015,.50,r))*.93);
  }`;
 export function makeDust(scene) {
   const count = 630;
@@ -125,9 +129,10 @@ export function makeDust(scene) {
   scene.add(mist);
   return (t, tm, v, cup) => {
     const burst = s(0.24, 0.54, t) * (1 - s(0.56, 0.94, t)),
-      chaff = s(1.48, 2, t) * (1 - s(3.05, 3.76, t));
+      chaff = s(1.36, 1.81, t) * (1 - s(3.05, 3.76, t));
     mist.visible = burst + chaff > 0.001;
     if (!mist.visible) return;
+    const fire = s(1.37, 1.74, t) * (1 - s(1.83, 2.22, t));
     const wind = s(2.15, 3.38, t),
       b = s(0.24, 0.95, t);
     uniforms.dpr.value = v.pixel;
@@ -143,14 +148,22 @@ export function makeDust(scene) {
         size.setX(i, (3.2 + sz * 9) * burst * sz);
         dye.setXYZ(i, 1, 0.28 + 0.59 * l * l, 0.085 + 0.57 * l * l);
       } else {
-        const u = (h + tm * (0.021 + 0.025 * l) + wind * 0.38) % 1;
+        const u = (h + tm * (0.021 + 0.025 * l) + wind * 0.38 + s(1.41, 2.13, t) * l * 0.43) % 1;
         const an = a + 0.16 * tm + wind * 5;
         const rad = mix(1.12 + r * 2.85, (0.6 + u * 1.6) * r, wind);
         x = v.fx + (cos(an) * rad + wind * 0.85 * sin(u * 11 + tm * 0.52)) * v.fit;
         y = v.fy + (u - 0.5) * 8.55 * v.steamSize;
         z = rad * sin(an);
-        size.setX(i, (1.5 + sz * 6) * chaff * (1 - 0.5 * wind) * sz * s(0, 0.15, u) * (1 - s(0.84, 1, u)));
-        dye.setXYZ(i, mix(1, 0.99, wind), mix(0.51 * l + 0.29, 0.78, wind), mix(0.15 + 0.26 * l, 0.58, wind));
+        size.setX(
+          i,
+          (1.5 + sz * (6 + fire * 4)) * chaff * (1 - 0.5 * wind) * sz * s(0, 0.15, u) * (1 - s(0.84, 1, u)),
+        );
+        dye.setXYZ(
+          i,
+          mix(1, 0.99, wind),
+          mix(0.51 * l + 0.29 + fire * 0.12, 0.78, wind),
+          mix(0.15 + 0.26 * l, 0.58, wind),
+        );
       }
       position.setXYZ(i, x, y, z);
     });
