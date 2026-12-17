@@ -1624,6 +1624,14 @@ nav {
   }
 }
 /* Name and journey */
+body.typing-name {
+  position: fixed;
+  inset: 0;
+  overflow: clip;
+}
+.typing-name .journey.first {
+  bottom: max(4.15%, calc(100% - var(--visible-height) + 18px));
+}
 .journey {
   isolation: isolate;
   --step: clamp(50px, 4vw, 70px);

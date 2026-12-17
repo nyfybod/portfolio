@@ -20,7 +20,8 @@ const topbar = $('.topbar'),
 const steps = all('.track div'),
   stories = all('.scene'),
   layers = all('.scenery>*');
-const pager = $('.journey'),
+const guest = $('#guest'),
+  pager = $('.journey'),
   dots = all('.chapters a'),
   step = $('.step');
 let state = { t: 0, entrance: 1 },
@@ -40,7 +41,82 @@ document.addEventListener('click', (e) => {
 });
 matchMedia('(max-width:820px)').addEventListener('change', () => navigation(false));
 
+// Keep keyboard panning separate from the scroll track that drives the 3D scene.
+if (navigator.maxTouchPoints) {
+  const visual = window.visualViewport;
+  const heading = $('.intro h1');
+  const body = document.body;
+  let height, width, releaseTimer;
+
+  const dismissKeyboard = () => guest.blur();
+
+  function fitKeyboard() {
+    if (innerWidth !== width) {
+      body.style.removeProperty('--stage');
+      heading.style.top = '';
+    }
+    const view = visual && visual.scale <= 1.01 ? visual : null;
+    pager.style.setProperty('--visible-height', (view?.height ?? innerHeight) + 'px');
+    topbar.style.top = viewport.style.top = (view?.offsetTop ?? 0) + 'px';
+  }
+
+  function releaseStage() {
+    clearTimeout(releaseTimer);
+    window.removeEventListener('resize', checkHeight);
+    body.style.removeProperty('--stage');
+    if (height !== viewport.clientHeight) {
+      resize();
+      ScrollTrigger.refresh();
+    }
+  }
+
+  function checkHeight() {
+    if (innerHeight >= height || innerWidth !== width) releaseStage();
+  }
+
+  guest.addEventListener('focus', () => {
+    clearTimeout(releaseTimer);
+    window.removeEventListener('resize', checkHeight);
+    gsap.killTweensOf(window);
+    height = viewport.clientHeight;
+    width = innerWidth;
+    heading.style.top = getComputedStyle(heading).top;
+    body.style.setProperty('--stage', height + 'px');
+    body.classList.add('typing-name');
+    fitKeyboard();
+    ScrollTrigger.update();
+    ScrollTrigger.getById('journey')?.getTween()?.progress?.(1);
+    visual?.addEventListener('resize', fitKeyboard);
+    visual?.addEventListener('scroll', fitKeyboard);
+    window.addEventListener('resize', fitKeyboard);
+    window.addEventListener('wheel', dismissKeyboard, { passive: true });
+  });
+
+  // Moving the row on mousedown would put the tap outside the button by mouseup.
+  pager.addEventListener('mousedown', (event) => {
+    if (document.activeElement === guest && event.target.closest('.step, .play')) event.preventDefault();
+  });
+
+  guest.addEventListener('blur', () => {
+    visual?.removeEventListener('resize', fitKeyboard);
+    visual?.removeEventListener('scroll', fitKeyboard);
+    window.removeEventListener('resize', fitKeyboard);
+    window.removeEventListener('wheel', dismissKeyboard);
+    body.classList.remove('typing-name');
+    heading.style.top = '';
+    pager.style.removeProperty('--visible-height');
+    topbar.style.top = viewport.style.top = '';
+    // Some WebViews shrink the layout too. Keep the original chapter height
+    // until the keyboard closes so Enter still scrolls one whole chapter.
+    if (innerHeight < height && innerWidth === width) {
+      window.addEventListener('resize', checkHeight);
+      releaseTimer = setTimeout(releaseStage, 700);
+    } else releaseStage();
+  });
+}
+
 function go(index) {
+  guest.blur();
   stopPlay();
   navigation(false);
   const idx = Math.min(6, Math.max(0, index));
@@ -158,7 +234,7 @@ menu.onpointerup = (e) => {
 let lettering;
 function setChapter(index) {
   if (active === 5 && index !== 5) ui.leave();
-  if (index !== 0 && document.activeElement === $('#guest')) $('#guest').blur();
+  if (index !== 0 && document.activeElement === guest) guest.blur();
   if (index !== 5 && document.activeElement === $('#signature')) $('#signature').blur();
 
   active = index;
@@ -194,6 +270,7 @@ function stopPlay() {
   if (state.entrance < 1) gsap.to(state, { entrance: 1, duration: 0.36, ease: 'sine.out' });
 }
 function playAll() {
+  guest.blur();
   if (playback) {
     stopPlay();
     return;
@@ -204,7 +281,7 @@ function playAll() {
     pos = 0;
     scrollTo(0, 0);
     ScrollTrigger.update();
-    ScrollTrigger.getById('journey')?.getTween()?.progress(1);
+    ScrollTrigger.getById('journey')?.getTween()?.progress?.(1);
     state.t = 0;
   }
   if (recipe.building) ui.edit(false);
@@ -245,6 +322,7 @@ addEventListener('wheel', stopPlay, { passive: true });
 addEventListener(
   'touchstart',
   (ev) => {
+    if (document.activeElement === guest && !pager.contains(ev.target)) guest.blur();
     if (!ev.target.closest('.play')) stopPlay();
   },
   { passive: true },
@@ -509,7 +587,8 @@ async function start() {
           id: 'journey',
           trigger: '.track',
           start: 'top top',
-          end: 'bottom bottom',
+          // The last scene anchor stays stable even when a keyboard resizes the viewport.
+          end: () => steps[steps.length - 1].offsetTop,
           scrub: reduced.matches ? true : 0.52,
           invalidateOnRefresh: true,
         },
