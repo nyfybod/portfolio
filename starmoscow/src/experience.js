@@ -146,7 +146,7 @@ export function experience({ go, redraw, stopPlay, reduced }) {
     const price = options.reduce((total, row) => total + row.extra[recipe[row.key]], 0);
     $('.total').textContent = [300, 350, 200][recipe.coffee] + ' мл · ' + price + ' ₽';
     options.forEach((row) =>
-      all('[data-key="' + row.key + '"] button').forEach((btn, i) => {
+      all('[data-key="' + row.key + '"] .opt > button').forEach((btn, i) => {
         btn.setAttribute('aria-pressed', recipe[row.key] === i);
       }),
     );
@@ -160,7 +160,11 @@ export function experience({ go, redraw, stopPlay, reduced }) {
     item.className = 'variant';
     item.dataset.key = row.key;
     item.innerHTML =
-      '<b>' + row.label + '</b><div role="group" aria-label="' + row.label + '" class="opt"></div>';
+      '<b>' +
+      row.label +
+      '</b><div role="group" aria-label="' +
+      row.label +
+      '" class="opt" data-glass="tabs"></div>';
     row.items.forEach((text, i) => {
       const b = document.createElement('button');
       b.textContent = text;
@@ -189,7 +193,7 @@ export function experience({ go, redraw, stopPlay, reduced }) {
     if (open) {
       stopPlay();
       resetSpin();
-      if (focus) $('#builder .opt button[aria-pressed=true]').focus({ preventScroll: true });
+      if (focus) $('#builder .opt > button[aria-pressed=true]').focus({ preventScroll: true });
     } else if (focus) $('.customize').focus({ preventScroll: true });
     redraw();
   }
@@ -243,7 +247,7 @@ export function experience({ go, redraw, stopPlay, reduced }) {
     }
   };
   const magnetic = matchMedia('(hover:hover) and (pointer:fine)');
-  for (const b of all('.pill,.round,.tools>button')) {
+  for (const b of all('.round:not([data-glass]),.tools>button:not([data-glass])')) {
     const reset = () => {
       b.style.translate = '';
     };

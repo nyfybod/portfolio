@@ -1,3 +1,4 @@
+import { mountGlass } from './glass.js';
 import { labelStock } from './sticker.js';
 import { experience, recipe, mapView } from './experience.js';
 import { soundtrack } from './sound.js';
@@ -154,6 +155,7 @@ menu.onpointerup = (e) => {
   swipe = null;
 };
 
+let lettering;
 function setChapter(index) {
   if (active === 5 && index !== 5) ui.leave();
   if (index !== 0 && document.activeElement === $('#guest')) $('#guest').blur();
@@ -173,6 +175,7 @@ function setChapter(index) {
     el.inert = i !== index;
     el.dataset.index = i;
   });
+  if (index === 0) requestAnimationFrame(() => lettering?.());
 }
 
 // A guided run drives the same scroll position as finger or wheel input.
@@ -486,6 +489,7 @@ async function start() {
       ease: 'power3.out',
       onComplete: () => {
         hero.textContent = word;
+        lettering?.();
       },
     });
   }
@@ -526,6 +530,7 @@ async function start() {
       },
     };
   document.body.dataset.ready = renderApp ? '3d' : 'static';
+  lettering = mountGlass(!renderApp || quality < 1);
   canvas.addEventListener(
     'webglcontextlost',
     () => {

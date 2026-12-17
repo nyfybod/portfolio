@@ -29,6 +29,12 @@ html = html.replace(
     read('licenses/three.txt') +
     '\n' +
     read('fonts/Caveat-LICENSE.txt') +
+    '\n' +
+    read('licenses/liquid-glass/LICENSE') +
+    '\n' +
+    read('licenses/liquid-glass/NOTICE') +
+    '\n' +
+    read('licenses/liquid-glass/licenses/Apache-2.0.txt') +
     '\n-->\n</head>',
 );
 fs.writeFileSync('../StarMoscow-Experience.html', html);

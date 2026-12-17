@@ -301,7 +301,7 @@ li {
     background 0.3s,
     color 0.3s;
 }
-.methods [aria-pressed='true'] {
+.methods:not(.lg-tabs) [aria-pressed='true'] {
   color: var(--dark);
   background: var(--gold);
 }
@@ -421,13 +421,13 @@ li::marker {
   .burger span:first-child {
     transform: translateY(-3.5px);
   }
-  .burger span:last-child {
+  .burger span:last-of-type {
     transform: translateY(3.5px);
   }
   .nav-open .burger span:first-child {
     transform: rotate(45deg);
   }
-  .nav-open .burger span:last-child {
+  .nav-open .burger span:last-of-type {
     transform: rotate(-45deg);
   }
   .nav-cta {
@@ -1414,7 +1414,7 @@ body:has(dialog[open]) .viewport {
 }
 @media (min-aspect-ratio: 19/20) {
   .journey:not(.first) .actions {
-    filter: drop-shadow(0 1px 5px #1b0c05);
+    text-shadow: 0 1px 5px #1b0c05;
   }
 }
 @font-face {
@@ -1660,8 +1660,8 @@ input::placeholder {
 .personal input:focus {
   outline: none;
 }
-.first .personal:before {
-  content: '';
+.first .name-lens {
+  pointer-events: none;
   position: absolute;
   left: 50%;
   translate: -50% 0;
@@ -1672,9 +1672,6 @@ input::placeholder {
   background: var(--glass);
   backdrop-filter: blur(16px);
   border-radius: 100px;
-}
-.first .personal:focus-within:before {
-  border-color: var(--gold);
 }
 .first .step {
   color: var(--dark);
@@ -1718,7 +1715,7 @@ input::placeholder {
     width: 100%;
     font-size: 17px;
   }
-  .first .personal:before {
+  .first .name-lens {
     left: 0;
     right: calc(var(--step) + 14px);
     width: auto;
@@ -1769,7 +1766,7 @@ input::placeholder {
     width: 145px;
     font-size: 16px;
   }
-  .first .personal:before {
+  .first .name-lens {
     width: calc(155px + var(--step));
   }
   .play {
@@ -1777,7 +1774,7 @@ input::placeholder {
   }
 }
 @media (prefers-reduced-motion: reduce) and (max-aspect-ratio: 19/20) {
-  .first .personal:before {
+  .first .name-lens {
     right: 0;
   }
   .first .step {
@@ -1964,7 +1961,7 @@ input::placeholder {
 .opt button:hover {
   background: var(--line);
 }
-.opt button[aria-pressed='true'] {
+.opt:not(.lg-tabs) button[aria-pressed='true'] {
   background: var(--foam);
   color: var(--dark);
 }
@@ -2555,4 +2552,181 @@ input::placeholder {
 }
 [data-theme='day'] .topbar::before {
   background: linear-gradient(#fff5e1f2 5%, #fff5e1b5 46%, transparent);
+}
+
+/* Liquid Glass · clear caramel edges and a warm, legible centre */
+:root {
+  --pane: rgba(53, 32, 21, 0.46);
+  --lens: rgba(41, 22, 14, 0.53);
+  --foil: rgba(255, 199, 144, 0.88);
+}
+[data-theme='day'] {
+  --pane: rgba(255, 250, 234, 0.39);
+  --lens: rgba(255, 244, 224, 0.59);
+  --foil: rgba(119, 49, 18, 0.9);
+}
+.intro h1 {
+  --glass-tint: rgba(255, 195, 141, 0.65);
+  --glass-depth: 34;
+  --glass-gap: 13;
+  --glass-shine: 1.38;
+  --glass-rim: 1.55;
+  --glass-rainbow: 1.15;
+  --glass-light: 328;
+}
+[data-theme='day'] .intro h1 {
+  --glass-tint: rgba(63, 23, 6, 0.79);
+  --glass-shine: 1.05;
+}
+/* The library measures glyphs on resize, even when the scene is inert at opacity 0. */
+.intro h1.lg-host {
+  visibility: visible;
+}
+.intro h1.lg-letters {
+  background: none;
+  box-shadow: none;
+}
+.intro h1.lg-liquid {
+  pointer-events: auto;
+}
+[data-glass] {
+  --glass-bezel: 12;
+  --glass-depth: 16;
+  --glass-gap: 6;
+  --glass-blur: 1.8;
+  --glass-shine: 0.7;
+  --glass-rim: 1.12;
+  --glass-side: 0.28;
+  --glass-back: 0.87;
+  --glass-light: 328;
+  --glass-glow: 0.11;
+  --glass-shade: 0.17;
+  --glass-tint: var(--lens);
+  --glass-solid: var(--surface);
+}
+#navigation {
+  --glass-tint: var(--pane);
+  --glass-blur: 4;
+  --glass-bezel: 15;
+  --glass-depth: 23;
+}
+@media (min-width: 821px) {
+  #navigation {
+    font-size: inherit;
+    padding: 0.18em 1.42em;
+    border-radius: 100px;
+    justify-self: center;
+    white-space: nowrap;
+    box-shadow: 0 5px 16px #2b0d0014;
+  }
+}
+@media (min-width: 821px) and (max-width: 1090px) {
+  #navigation {
+    padding-inline: 1.04em;
+  }
+}
+@media (max-width: 820px) {
+  #navigation {
+    --glass-tint: color-mix(in srgb, var(--surface) 79%, transparent);
+    --glass-blur: 14;
+  }
+}
+.name-lens.lg-host {
+  --glass-depth: 29;
+  --glass-bezel: 19;
+  --glass-gap: 9;
+  --glass-blur: 2;
+  --glass-rainbow: 1;
+  --glass-shine: 0.9;
+  --glass-rim: 1.45;
+  backdrop-filter: none;
+  border-color: transparent;
+}
+.first .personal:focus-within .name-lens {
+  border-color: var(--gold);
+}
+.pill[data-glass],
+.step[data-glass] {
+  --glass-tint: var(--foil);
+  --glass-solid: var(--gold);
+  --glass-shine: 0.86;
+  --glass-glow: 0.22;
+  --glass-side: 0.42;
+  --glass-rim: 1.45;
+  --glass-blur: 3;
+}
+.lg-button:is(.pill, .round):hover {
+  transform: none;
+}
+.step.lg-button,
+.step.lg-button:hover {
+  backdrop-filter: none;
+  color: var(--dark);
+  border: none;
+}
+.play.lg-button {
+  padding: 0 1.1em 0 0.76em;
+  min-height: var(--step);
+  border-radius: 100px;
+  --glass-tint: var(--lens);
+}
+.journey:not(.first) .play.lg-button {
+  width: var(--step);
+  padding: 0;
+  justify-content: center;
+}
+@media (max-aspect-ratio: 19/20) {
+  .journey.first .play.lg-button {
+    padding: 0;
+    border: none;
+  }
+}
+.actions .play.lg-button svg {
+  color: inherit;
+}
+.opt,
+.methods {
+  --glass-tint: var(--pane);
+  --glass-pill: var(--gold);
+  --glass-accent: var(--dark);
+  --glass-shine: 0.56;
+  --glass-bezel: 11;
+  --glass-blur: 3;
+  --glass-drop-grow: 0.1;
+  --glass-drop-zoom: 1.09;
+  --glass-drop-speed: 17;
+  --glass-drop-glint: 0.45;
+}
+.opt.lg-tabs {
+  gap: 0;
+  border-radius: 99px;
+  padding: 4px;
+}
+.opt.lg-tabs button {
+  border: none;
+  padding-block: min(0.78em, 1.55svh);
+}
+@media (min-aspect-ratio: 19/20) and (max-height: 480px) {
+  .opt.lg-tabs {
+    padding: 2px;
+  }
+}
+@media (max-aspect-ratio: 19/20) {
+  .opt.lg-tabs {
+    padding: min(0.42svh, 4px);
+  }
+  .opt.lg-tabs button {
+    padding-inline: 0.24em;
+    padding-block: 0;
+    height: min(4.5svh, 44px);
+  }
+}
+/* Keep unselected labels readable while the lens moves between options. */
+.lg-tabs[data-lg-live] {
+  --lg-idle: var(--foam) !important;
+}
+@media (forced-colors: active) {
+  .intro h1 {
+    -webkit-text-fill-color: CanvasText;
+  }
 }
