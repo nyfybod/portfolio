@@ -4,11 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#b4dafa" />
-    <meta name="description" content="MosFlowers — авторские букеты с доставкой по Москве. Пионы, каллы и ирисы. Выберите цветы, добавьте открытку и укажите удобное время доставки." />
+    <meta name="description" content="MosFlowers — авторские букеты с доставкой по Москве. Пионы, орхидеи, садовые розы и другие сезонные цветы. Выберите букет и добавьте открытку." />
     <title>MosFlowers — авторские букеты с доставкой по Москве</title>
     <link rel="icon" href="/flower.svg" type="image/svg+xml" />
     <link rel="preload" href="/images/peony.webp" as="image" fetchpriority="high" />
     <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/stories.css" />
+    <link rel="stylesheet" href="/src/glass.css" />
     <script type="module" src="/src/main.js"></script>
   </head>
   <body>
@@ -20,6 +22,10 @@
       <symbol id="bag" viewBox="0 0 24 24"><path d="M4.2 7.5h15.6l1.1 12.1a2 2 0 0 1-2 2.2H5.1a2 2 0 0 1-2-2.2L4.2 7.5Z"/><path d="M8.25 9V6.2a3.75 3.75 0 1 1 7.5 0V9"/></symbol>
       <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15.5 5V4.5a2 2 0 0 0-2-2h-9a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2H5"/></symbol>
       <symbol id="menu" viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></symbol>
+      <symbol id="play" viewBox="0 0 24 24"><path d="M6.5 4.7Q6.5 3 8 4l12 7q1.5 1 0 2L8 20q-1.5 1-1.5-.7Z" stroke="none" fill="currentColor"/></symbol>
+      <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.5"/></symbol>
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6"/></symbol>
+      <defs id="lenses"></defs>
     </svg>
     <header class="header">
       <div class="bounds header-inner">
@@ -31,6 +37,7 @@
           <a href="#collection">Букеты</a>
           <a href="#about">О нас</a>
           <a href="#delivery">Доставка</a>
+          <a href="#reviews">Отзывы</a>
           <a href="#contacts">Контакты</a>
         </nav>
         <div class="tools">
@@ -61,12 +68,16 @@
             <div class="photo"><img alt="" src="/images/iris.webp" fetchpriority="low" /></div>
           </div>
         </div>
+        <div class="petals" aria-hidden="true">
+          <img src="/images/petal.webp" alt="" class="drift drift-near">
+          <img src="/images/petal.webp" alt="" class="drift drift-far">
+        </div>
         <div class="bounds hero-inner">
           <div class="hero-copy">
             <h1 id="headline"><span>Больше,</span> <span>чем цветы.</span></h1>
             <p>Авторские букеты с&nbsp;доставкой по&nbsp;Москве</p>
             <a class="pill" href="#collection">
-              Выбрать букет <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+              Выбрать букет <span class="cta-arrow"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span>
             </a>
           </div>
           <div class="hero-bottom">
@@ -104,7 +115,8 @@
               </button>
             </div>
           </div>
-          <div class="products"></div>
+          <div class="products" role="group" aria-label="Коллекция букетов"></div>
+          <div class="collection-progress" aria-hidden="true"><span></span></div>
         </div>
       </section>
 
@@ -145,6 +157,20 @@
         </div>
       </section>
 
+      <section class="screen reviews" id="reviews" aria-labelledby="reviews-title">
+        <div class="bounds">
+          <div class="review-heading">
+            <h2 id="reviews-title">Отзывы.</h2>
+            <span class="demo">Демо</span>
+            <div class="controls">
+              <button type="button" class="circle" aria-label="Предыдущий отзыв" data-browse="-1" disabled><svg class="icon reverse" aria-hidden="true"><use href="#arrow"/></svg></button>
+              <button type="button" class="circle" aria-label="Следующий отзыв" data-browse="1"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+            </div>
+          </div>
+          <div class="reviews-list"></div>
+        </div>
+      </section>
+
       <section class="screen contacts" id="contacts" aria-labelledby="contacts-title">
         <picture>
           <source media="(max-aspect-ratio: 9/10)" srcset="/images/petals-mobile.webp" />
@@ -175,6 +201,21 @@
           <svg class="icon cross" aria-hidden="true"><use href="#plus"/></svg>
         </button>
         <div class="panel-content"></div>
+      </div>
+    </dialog>
+    <dialog class="viewer" aria-label="Отзывы в фотографиях. Демонстрация">
+      <div class="story-feed" tabindex="0" aria-label="Листайте отзывы вверх и вниз"></div>
+      <div class="viewer-top">
+        <div class="story-progress"></div>
+        <div class="viewer-tools">
+          <span class="viewer-label">Отзывы · Демо</span>
+          <button type="button" class="circle play-toggle" aria-label="Пауза"><svg class="icon" aria-hidden="true"><use href="#pause"/></svg></button>
+          <button type="button" class="circle viewer-close" aria-label="Закрыть отзывы" autofocus><svg class="icon cross" aria-hidden="true"><use href="#plus"/></svg></button>
+        </div>
+      </div>
+      <div class="viewer-controls controls">
+        <button type="button" class="circle" data-story-step="-1" aria-label="Предыдущая история"><svg class="icon up" aria-hidden="true"><use href="#arrow"/></svg></button>
+        <button type="button" class="circle" data-story-step="1" aria-label="Следующая история"><svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg></button>
       </div>
     </dialog>
   </body>

@@ -1,23 +1,44 @@
 const select = selector => document.querySelector(selector)
-const dialog = select('dialog')
+const dialog = select('dialog[aria-labelledby="panel-title"]')
 const content = select('.panel-content')
 const email = select('#email').textContent.trim()
 const key = 'mosflowers-cart-v1'
 const deliveryFee = 500
 const freeFrom = 7000
 
-// Each entry in sizes is [number of stems, price in roubles].
+// Each entry in sizes is [number of stems or size, price in roubles].
 export const products = [
   { id: 'peony', photo: './images/bouquet-peony.webp', name: 'Пионы Корал Шарм',
     description: 'Пышные пионы, которые меняют цвет от ярко-кораллового до нежно-персикового.',
     sizes: [[7, 4900], [9, 6300], [15, 10500]] },
+  { id: 'azure', photo: './images/bouquet-azure.webp', name: 'Лазурь',
+    description: 'Голубая гортензия, дельфиниум и белый душистый горошек. Пышные соцветия собраны на разной высоте.',
+    sizes: [['S', 5800], ['M', 8200], ['L', 12500]] },
+  { id: 'bordeaux', photo: './images/bouquet-bordeaux.webp', name: 'Бордо',
+    description: 'Садовые розы цвета спелой вишни, глянцевый антуриум и длинные кисти амаранта.',
+    sizes: [['S', 6900], ['M', 9400], ['L', 14600]] },
   { id: 'calla', photo: './images/bouquet-calla.webp', name: 'Белые каллы',
     description: 'Белоснежные лепестки с тёплой сливочной сердцевиной. Длинные стебли подчёркивают изгиб каждого цветка.',
     sizes: [[7, 4200], [11, 6600], [15, 9000]] },
+  { id: 'garden', photo: './images/bouquet-garden.webp', name: 'Розовый сад',
+    description: 'Персиковые садовые розы, душистый горошек и нежно-зелёная калина. У букета лёгкий медовый аромат.',
+    sizes: [['S', 5900], ['M', 8500], ['L', 11900]] },
+  { id: 'tulip', photo: './images/bouquet-tulip.webp', name: 'Тюльпаны Паррот',
+    description: 'Попугайные тюльпаны с малиновыми штрихами на лепестках. Каждый цветок раскрывается по-своему.',
+    sizes: [[11, 4400], [19, 7600], [29, 11600]] },
   { id: 'iris', photo: './images/bouquet-iris.webp', name: 'Сиреневые ирисы',
     description: 'Воздушные лепестки с фиолетовыми прожилками и золотистыми штрихами.',
-    sizes: [[15, 3900], [25, 6500], [35, 9100]] }
+    sizes: [[15, 3900], [25, 6500], [35, 9100]] },
+  { id: 'ranunculus', photo: './images/bouquet-ranunculus.webp', name: 'Ранункулюсы',
+    description: 'Тонкие, почти прозрачные лепестки тёплых оттенков от абрикосового до золотистого.',
+    sizes: [[9, 5400], [15, 9000], [21, 12600]] },
+  { id: 'orchid', photo: './images/bouquet-orchid.webp', name: 'Фисташка',
+    description: 'Ветви белой орхидеи ниспадают на шапки фисташковых гортензий. Особенно красиво в высокой вазе.',
+    sizes: [['S', 7400], ['M', 10200], ['L', 16200]] }
 ]
+function sizeLabel(value) {
+  return typeof value === 'string' ? 'Размер ' + value : value + ' шт.'
+}
 const variants = new Map()
 for (const product of products) {
   product.sizes.forEach(([count, price]) => variants.set(product.id + count, { ...product, count, price }))
@@ -40,6 +61,9 @@ function updateCount() {
   const count = [...cart.values()].reduce((sum, qty) => sum + qty, 0)
   select('.bag-count').textContent = count
   select('.bag').setAttribute('aria-label', 'Корзина, букетов ' + count)
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    select('.bag-count').animate([{scale:1}, {scale:1.35}, {scale:1}], {duration:380})
+  }
 }
 function updateCart(id, delta) {
   const amount = (cart.get(id) || 0) + delta
@@ -71,6 +95,7 @@ function openPanel(type, markup, keepPosition = false) {
 
 function showProduct(id) {
   const product = products.find(item => item.id === id)
+  const mixed = typeof product.sizes[0][0] === 'string'
   openPanel('product', `
     <div class="detail-photo"><img src="${product.photo}" alt="${product.name}" /></div>
     <div class="detail">
@@ -78,20 +103,23 @@ function showProduct(id) {
       <p class="muted">${product.description}</p>
       <form id="choose-size">
         <fieldset>
-          <legend>Количество цветов</legend>
+          <legend>${mixed ? 'Размер букета' : 'Количество цветов'}</legend>
           <div class="sizes">
             ${product.sizes.map(([count], i) => `<label class="size-option">
               <input type="radio" name="size" value="${id + count}" ${i === 0 ? 'checked' : ''}>
-              <span>${count} шт.</span>
+              <span>${mixed ? count : sizeLabel(count)}</span>
             </label>`).join('')}
           </div>
+          ${mixed ? '<small class="measure">Диаметр около <output>25</output> см</small>' : ''}
         </fieldset>
         <button type="submit" class="pill">В корзину <span id="price">${money(product.sizes[0][1])}</span></button>
       </form>
     </div>`)
   const form = select('#choose-size')
   form.addEventListener('change', () => {
-    select('#price').textContent = money(variants.get(form.elements.size.value).price)
+    const choice = variants.get(form.elements.size.value)
+    select('#price').textContent = money(choice.price)
+    if (mixed) form.querySelector('output').value = { S: 25, M: 35, L: 45 }[choice.count]
   })
   form.addEventListener('submit', event => {
     event.preventDefault()
@@ -106,7 +134,7 @@ function cartRow({id, name, count, quantity, price}) {
     <img width="80" height="100" alt="" src="${product.photo}" />
     <div class="cart-description">
       <h3>${name}</h3>
-      <span class="muted">${count} шт. в букете</span>
+      <span class="muted">${sizeLabel(count)}</span>
       <div class="quantity">
         <button type="button" aria-label="Уменьшить количество, ${name}" data-id="${id}" data-step="-1">${icon('minus')}</button>
         <span>${quantity}</span>
@@ -146,7 +174,7 @@ function orderMessage() {
   const { amount, delivery } = total()
   return [
     'Здравствуйте! Хочу заказать в MosFlowers', '',
-    ...items().map(({name, count, price, quantity}) => `${name}, ${count} шт. × ${quantity} — ${money(price * quantity)}`),
+    ...items().map(({name, count, price, quantity}) => `${name}, ${sizeLabel(count)} × ${quantity} — ${money(price * quantity)}`),
     `Доставка — ${delivery ? money(delivery) : 'бесплатно'}`,
     'Итого — ' + money(amount), '',
     'Имя — ' + fields.name,

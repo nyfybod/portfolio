@@ -165,16 +165,42 @@ h1 span { display: block }
 }
 .feature-link .icon { width: 1.25em; height: 1.25em; stroke-width: 1.85 }
 
+.petals { position: absolute; inset: 0; pointer-events: none; z-index: -1 }
+.drift { position: absolute; filter: saturate(1.35) hue-rotate(11deg) }
+.drift-near { width: clamp(70px,7vw,154px); left: 44%; top: 19%; rotate: 9deg }
+.drift-far { width: clamp(52px,5.2vw,116px); left: 35%; bottom: 17%; rotate: -108deg;
+  filter: saturate(1.2) hue-rotate(10deg) blur(2px); opacity:.9 }
+@media (max-aspect-ratio: 9/10), (max-width:680px) and (orientation:portrait) {
+  .drift-near { width: 14vw; left: 2%; top: 41%; rotate: -20deg }
+  .drift-far { width: 9vw; left: 90%; bottom: 60%; rotate: -98deg }
+}
+@media (orientation:landscape) and (max-height:580px) {
+  .drift-near { width: 6vw }
+  .drift-far { width: 5vw; left: 34%; bottom: 15% }
+}
 /* Collection */
-.collection { display: grid; align-items: center; padding: max(96px, 12svh) 0 8svh; background: white }
+.collection { display: grid; align-items: center; padding: max(94px, 11svh) 0 5svh; background: white }
 .collection .bounds { max-width: min(2120px, 165svh) }
-.collection-heading { margin-bottom: clamp(32px, 5.15svh, 78px) }
+.collection-heading { display:flex; align-items:center; justify-content:space-between; margin-bottom: clamp(22px, 3.8svh, 66px) }
 .collection-heading h2 { font-size: clamp(56px, min(5.5vw, 9.2svh), 140px) }
-.collection-heading .controls { display: none }
-.products { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(18px, 1.85vw, 44px) }
+.products {
+  --gap: clamp(16px, 1.75vw, 44px);
+  display: flex; gap: var(--gap); overflow-x: auto;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none; scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain; padding-block: 8px 14px;
+}
+.product { flex: 0 0 calc((100% - var(--gap)*2) / 3); scroll-snap-align: start }
+.product:focus-visible { outline-offset: -2px; border-radius: 20px }
+.product-image img { translate: var(--shift,0) 0; scale: 1.024 }
+.collection-progress {
+  position: relative; margin-inline: auto; margin-top: clamp(12px, 2.3svh, 42px);
+  height: 3px; border-radius: 10px; background: #e7e7e9; width: clamp(110px,13vw,260px);
+}
+.collection-progress span { display:block; height:100%; border-radius:10px; background: var(--ink) }
+.measure { display: block; margin-top: 12px; font-size: 14px; color: var(--grey) }
 .product { display: block; text-align: left; min-width: 0 }
 .product-image {
-  display: block; position: relative; overflow: hidden; width: 100%; aspect-ratio: 4/5; max-height: 56svh;
+  display: block; position: relative; overflow: hidden; width: 100%; aspect-ratio: 4/5; max-height: 52.5svh;
   background: #efeff1; border-radius: clamp(18px, 1.6vw, 42px);
 }
 .product-image img { width: 100%; height: 100%; object-fit: cover; object-position: center 8%; transition: transform 1.1s var(--ease) }
@@ -241,10 +267,9 @@ footer .brand { font-size: clamp(22px, 1.7vw, 36px) }
   .pill:hover { background-color: #292a2e; transform: scale(1.025) }
   .pill:hover .icon { translate: 3px 0 }
   .pill:hover .diagonal { translate: 2px -2px }
-  .circle:not(:disabled):hover, .product:hover .circle { background: var(--ink); color: white; border-color: var(--ink) }
   .feature-link:hover { background: white; transform: translateY(-2px) }
   .product:hover img { transform: scale(1.05) }
-  .care-link:hover .circle { color: var(--ink); background: white; transform: rotate(90deg) }
+  .care-link:hover .circle { transform: rotate(90deg) }
   .top-link:hover .icon { translate: 0 -4px }
 }
 
@@ -350,8 +375,8 @@ footer .brand { font-size: clamp(22px, 1.7vw, 36px) }
 @media (max-width: 740px), (max-aspect-ratio: 9/10) {
   .collection { display: flex; align-items: center; padding: max(80px, 10svh) 0 7svh }
   .collection-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4svh }
-  .collection-heading .controls { display: flex; gap: 8px }
-  .collection-heading .circle { --diameter: clamp(36px, 6vw, 56px) }
+  .collection-heading .controls { gap: 8px }
+  .collection-heading .circle { --diameter: clamp(38px, 6vw, 56px) }
   .collection-heading h2 { font-size: clamp(30px, 7.65vw, 64px) }
   .products {
     display: flex; gap: 16px; overflow-x: auto; margin: 0 calc(-1 * var(--gutter));
@@ -427,9 +452,7 @@ footer .brand { font-size: clamp(22px, 1.7vw, 36px) }
   .hero-bottom { bottom: 17px }
   .feature-link { font-size: 13px; min-height: 38px }
   .counter { display: none }
-  .collection .products { display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible }
-  .product { width: auto }
-  .collection-heading .controls { display: none }
+
   .about, .contacts, .delivery { min-height: 510px }
 }
 @media (prefers-reduced-motion: reduce) {

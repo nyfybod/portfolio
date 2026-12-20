@@ -1,0 +1,125 @@
+/* The optical layer sits behind text and icons. */
+.liquid {
+  --shine: 24%; --sun: -30%; --mist: 5px;
+  --tint: rgb(255 255 255 / 27%);
+  --beam: rgb(255 255 255 / 42%);
+  --edge: rgb(255 255 255 / 88%);
+  --shade: rgb(25 47 76 / 13%);
+  position: relative; isolation: isolate; border-radius: 100px;
+  -webkit-tap-highlight-color: transparent;
+}
+.liquid::before, .liquid::after {
+  content: ""; pointer-events: none; position: absolute; inset: 0;
+  border-radius: inherit; z-index: -1;
+}
+.liquid::before {
+  background:
+    radial-gradient(ellipse 52% 105% at var(--shine) var(--sun), var(--beam), transparent 83%),
+    linear-gradient(168deg, #ffffff1a, transparent 52%, #ffffff1a), var(--tint);
+  -webkit-backdrop-filter: saturate(155%) blur(var(--mist));
+  backdrop-filter: saturate(155%) blur(var(--mist));
+  backdrop-filter: var(--refract, blur(0px)) saturate(152%) blur(var(--mist));
+  box-shadow:
+    inset 0 1.5px 2px #ffffff94, inset 0 -2px 3px #ffffff7d,
+    inset 0 -4px 8px #42527916, inset 2px 3px 4px #ffffff2a,
+    0 1px 2px #2239570c, 0 6px 20px -4px var(--shade);
+  transition: background-color .35s, box-shadow .4s;
+}
+.liquid::after {
+  padding: 1.2px;
+  background: linear-gradient(145deg, var(--edge) 3%, #fff5 27%, #ffffff16 39%, #47699121 54%, #fff6 78%, var(--edge) 95%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+body .liquid:is(.circle, .pill, .feature-link, .bag, .menu, .navigation) {
+  background: transparent; border: 0;
+  backdrop-filter: none;
+  transition: scale .45s var(--ease), color .3s;
+}
+body .liquid:is(.circle, .pill, .feature-link, .bag, .menu, .navigation):hover { transform: none }
+body .liquid.circle { color: inherit }
+.header .navigation {
+  gap: clamp(0px,.25vw,6px);
+  --tint: rgb(255 255 255 / 19%);
+  padding: 5px;
+}
+.navigation a {
+  border-radius: 100px; padding: .76em clamp(14px,1.35vw,32px);
+  transition: background-color .4s var(--ease),color .4s;
+}
+.navigation a::after { display:none }
+.navigation a[aria-current] { background: rgb(14 22 34 / 87%); color: white }
+.header .bag, .header .menu {
+  width: clamp(46px, 3.65vw, 65px); height: auto; aspect-ratio: 1;
+  margin: 0; padding: 0; justify-content: center;
+}
+.header .tools { gap: clamp(16px,1.9vw,40px) }
+.bag-count { right: -2px; top: -1px }
+.bag .icon { width: 49%; height: 49% }
+.header.compact { background: rgb(255 255 255 / 75%); backdrop-filter: saturate(140%) blur(26px) }
+.header.compact .navigation::before, .header.compact .navigation::after { opacity: 0 }
+.header.compact .bag::before, .header.compact .menu::before { --tint: #52618317; --shade: #21262d15 }
+.header.compact.dark { background: rgb(16 16 18 / 65%); color: white }
+.header.dark .brand img { filter: invert(1) }
+.header.dark .navigation a[aria-current] { background: #ffffff24 }
+.header.dark .bag-count { background: white; color: var(--ink) }
+.header.dark :is(.menu, .bag).liquid::before { --tint: #ffffff14; --beam: #ffffff25; --shade: #0004 }
+
+.hero-copy .pill {
+  --tint: rgb(255 255 255 / 38%); --shade: rgb(45 74 105 / 25%);
+  color: #0c111a; padding-inline: 1.48em .5em; gap: 1.45em;
+  font-weight: 565; font-size: clamp(17px, 1.25vw, 24px); min-height: max(56px, var(--action));
+}
+.cta-arrow {
+  width: max(40px, calc(var(--action) - 16px)); aspect-ratio: 1; border-radius: 50%;
+  display: grid; place-items: center; color: white; background: #10131bee;
+  box-shadow: inset 0 1px 3px #ffffff60, inset 0 -2px 5px #0005, 0 2px 6px #0002;
+}
+.cta-arrow .icon { width: 52%; height:52% }
+.hero-bottom .circle { --tint: #ffffff52 }
+.feature-link.liquid { --tint: #ffffff94; --mist: 11px }
+.panel .pill, .contact-actions .pill {
+  --tint: #10131bed; --beam: #ffffff26; --edge: #fff7; --shade: #0d11252e;
+}
+.panel .pill::before, .contact-actions .pill::before {
+  box-shadow: inset 0 1px 3px #ffffff30, inset 0 -3px 6px #ffffff18, 0 6px 15px -4px var(--shade);
+}
+.panel .close { --tint: #dddde38f; --mist: 9px }
+.product .circle, .collection .controls .circle { --tint: #dde1e957 }
+:is(.reviews,.viewer,.about) .liquid {
+  --tint: #1b192247; --mist: 6px; --beam: #fff4; --edge: #fffc; color: white;
+}
+:is(.reviews,.viewer,.about) .liquid::before {
+  box-shadow: inset 0 1px 3px #ffffff8a, inset 0 -2px 5px #ffffff26, 0 3px 8px #0e0a131c;
+}
+@media (hover: hover) {
+  .navigation a:not([aria-current]):hover { background: #ffffff64 }
+  .header.dark .navigation a:not([aria-current]):hover { background: #ffffff16 }
+  body .liquid:is(button,a):not(:disabled):hover, .product:hover .circle.liquid { scale: 1.045 }
+  .liquid:is(button,a):hover::before, .product:hover .circle::before { background-color: #ffffff70 }
+  .panel .pill:hover::before, .contact-actions .pill:hover::before { background-color: #161720 }
+  :is(.reviews,.viewer,.about) .liquid:hover::before { background-color: #ffffff29 }
+  .cta-arrow .icon { transition: rotate .5s var(--ease) }
+  .hero-copy .pill:hover .icon { translate: 0; rotate: -35deg }
+}
+@media (max-width: 1070px) {
+  .navigation a { padding-inline: 12px }
+  .header .tools { gap: 14px }
+}
+@media (min-width:881px) and (max-width:930px) {
+  .navigation a { padding-inline: 10px }
+  .header .location { display: none }
+}
+@media (max-width:880px) {
+  .header .tools { gap: 10px }
+  .header .menu, .header .bag { width: 40px }
+  .header .menu .icon { width: 21px }
+  .hero-copy .pill { font-size: 15px; min-height: 50px; gap: 1.15em; padding-right: 7px }
+  .cta-arrow { width: 36px }
+}
+@media (max-height: 600px) {
+  .header .menu, .header .bag { width: 36px }
+  .hero-copy .pill { min-height: 44px; padding-right: 6px }
+  .cta-arrow { width: 32px }
+}
