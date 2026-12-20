@@ -1,0 +1,7 @@
+node_modules/
+dist/
+shared/
+scratch/
+generated_images/
+library-files/
+originals/

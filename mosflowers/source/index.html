@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#b4dafa" />
+    <meta name="description" content="MosFlowers — авторские букеты с доставкой по Москве. Пионы, каллы и ирисы. Выберите цветы, добавьте открытку и укажите удобное время доставки." />
+    <title>MosFlowers — авторские букеты с доставкой по Москве</title>
+    <link rel="icon" href="/flower.svg" type="image/svg+xml" />
+    <link rel="preload" href="/images/peony.webp" as="image" fetchpriority="high" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17.5m-7-7 7 7-7 7"/></symbol>
+      <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+      <symbol id="minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+      <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-6 10-8 12-2-2-8-7-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.75"/></symbol>
+      <symbol id="bag" viewBox="0 0 24 24"><path d="M4.2 7.5h15.6l1.1 12.1a2 2 0 0 1-2 2.2H5.1a2 2 0 0 1-2-2.2L4.2 7.5Z"/><path d="M8.25 9V6.2a3.75 3.75 0 1 1 7.5 0V9"/></symbol>
+      <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15.5 5V4.5a2 2 0 0 0-2-2h-9a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2H5"/></symbol>
+      <symbol id="menu" viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></symbol>
+    </svg>
+    <header class="header">
+      <div class="bounds header-inner">
+        <a class="brand" href="#home" aria-label="MosFlowers, на главную">
+          <img src="/flower.svg" alt="" width="34" height="34" />
+          MosFlowers
+        </a>
+        <nav class="navigation" aria-label="Основная навигация">
+          <a href="#collection">Букеты</a>
+          <a href="#about">О нас</a>
+          <a href="#delivery">Доставка</a>
+          <a href="#contacts">Контакты</a>
+        </nav>
+        <div class="tools">
+          <a class="location" href="#delivery" aria-label="Доставка по Москве">
+            <svg class="icon" aria-hidden="true"><use href="#pin"/></svg>Москва
+          </a>
+          <button type="button" class="bag" aria-label="Корзина" aria-haspopup="dialog" data-action="cart">
+            <svg class="icon" aria-hidden="true"><use href="#bag"/></svg>
+            <span class="bag-count">0</span>
+          </button>
+          <button type="button" class="menu" aria-label="Меню" aria-haspopup="dialog" data-action="menu">
+            <svg class="icon" aria-hidden="true"><use href="#menu"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero screen" id="home" aria-labelledby="headline" aria-roledescription="Карусель">
+        <div class="visuals" aria-hidden="true">
+          <div class="slide peony">
+            <div class="photo"><img alt="" src="/images/peony.webp" fetchpriority="high" /></div>
+          </div>
+          <div class="slide calla">
+            <div class="photo"><img alt="" src="/images/calla.webp" fetchpriority="low" /></div>
+          </div>
+          <div class="slide iris">
+            <div class="photo"><img alt="" src="/images/iris.webp" fetchpriority="low" /></div>
+          </div>
+        </div>
+        <div class="bounds hero-inner">
+          <div class="hero-copy">
+            <h1 id="headline"><span>Больше,</span> <span>чем цветы.</span></h1>
+            <p>Авторские букеты с&nbsp;доставкой по&nbsp;Москве</p>
+            <a class="pill" href="#collection">
+              Выбрать букет <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+            </a>
+          </div>
+          <div class="hero-bottom">
+            <div class="controls">
+              <button type="button" class="circle" data-slide="-1" aria-label="Предыдущий букет">
+                <svg class="icon reverse" aria-hidden="true"><use href="#arrow"/></svg>
+              </button>
+              <button type="button" class="circle" data-slide="1" aria-label="Следующий букет">
+                <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+              </button>
+              <div class="counter" aria-hidden="true">
+                <span class="current">01</span><span class="track"><span></span></span><span>03</span>
+              </div>
+            </div>
+            <div class="feature" aria-live="polite" aria-atomic="true">
+              <button type="button" class="feature-link" aria-haspopup="dialog" data-product="peony">
+                <span>Пионы Корал Шарм</span>
+                <svg class="icon diagonal" aria-hidden="true"><use href="#arrow"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="collection" class="screen collection" aria-labelledby="collection-title">
+        <div class="bounds">
+          <div class="collection-heading">
+            <h2 id="collection-title">Букеты сезона.</h2>
+            <div class="controls">
+              <button class="circle" type="button" data-scroll="-1" aria-label="Предыдущий букет в коллекции" disabled>
+                <svg class="icon reverse" aria-hidden="true"><use href="#arrow"/></svg>
+              </button>
+              <button class="circle" type="button" data-scroll="1" aria-label="Следующий букет в коллекции">
+                <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="products"></div>
+        </div>
+      </section>
+
+      <section id="about" class="screen about" aria-labelledby="about-title">
+        <img class="backdrop" src="/images/studio.webp" alt="Флорист бережно собирает букет из пионов" loading="lazy" />
+        <div class="bounds">
+          <div class="about-copy">
+            <h2 id="about-title">Собираем<br />вручную.</h2>
+            <p>В&nbsp;MosFlowers мы сочетаем пышные цветы и&nbsp;плотные бутоны, чтобы каждый день букет раскрывался по‑новому.</p>
+            <button type="button" class="care-link" data-action="care" aria-haspopup="dialog">
+              Как ухаживать за букетом
+              <span class="circle"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="delivery" class="screen delivery" aria-labelledby="delivery-title">
+        <div class="delivery-photo">
+          <img class="backdrop" src="/images/delivery.webp" alt="Букет в подарочной упаковке с открыткой" loading="lazy" />
+        </div>
+        <div class="delivery-info">
+          <h2 id="delivery-title">Доставка <br />по&nbsp;Москве.</h2>
+          <div class="questions">
+            <details name="terms" open>
+              <summary>Когда привезёте?</summary>
+              <p>Ежедневно с&nbsp;9:00 до&nbsp;21:00. Доставим в&nbsp;день заказа или к&nbsp;выбранной дате. Время согласуем с&nbsp;вами.</p>
+            </details>
+            <details name="terms">
+              <summary>Сколько стоит доставка?</summary>
+              <p>В пределах МКАД — 500&nbsp;₽. Для заказов от&nbsp;7&nbsp;000&nbsp;₽ доставка бесплатная.</p>
+            </details>
+            <details name="terms">
+              <summary>Можно добавить открытку?</summary>
+              <p>Конечно. Оставьте пожелание в&nbsp;корзине, и&nbsp;мы подпишем открытку от&nbsp;руки. Это бесплатно.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen contacts" id="contacts" aria-labelledby="contacts-title">
+        <picture>
+          <source media="(max-aspect-ratio: 9/10)" srcset="/images/petals-mobile.webp" />
+          <img class="backdrop" src="/images/petals.webp" alt="" loading="lazy" />
+        </picture>
+        <div class="contact-copy">
+          <h2 id="contacts-title">Поможем<br />выбрать букет.</h2>
+          <p>Флористы на&nbsp;связи каждый день с&nbsp;9:00 до&nbsp;21:00</p>
+          <div class="contact-actions">
+            <a class="pill" id="email" href="mailto:hello@mosflowers.ru">hello@mosflowers.ru <svg class="icon diagonal" aria-hidden="true"><use href="#arrow"/></svg></a>
+            <button class="circle" type="button" data-action="copy" aria-label="Скопировать почту" title="Скопировать почту">
+              <svg class="icon" aria-hidden="true"><use href="#copy"/></svg>
+            </button>
+            <span class="copy-status" role="status"></span>
+          </div>
+        </div>
+        <footer class="bounds">
+          <a class="brand" href="#home"><img src="/flower.svg" alt="" width="34" height="34" />MosFlowers</a>
+          <span>© MosFlowers, 2026</span>
+          <a class="top-link" href="#home">Наверх <svg class="icon up" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </footer>
+      </section>
+    </main>
+
+    <dialog aria-labelledby="panel-title">
+      <div class="panel">
+        <button type="button" class="circle close" data-action="close" aria-label="Закрыть" autofocus>
+          <svg class="icon cross" aria-hidden="true"><use href="#plus"/></svg>
+        </button>
+        <div class="panel-content"></div>
+      </div>
+    </dialog>
+  </body>
+</html>
