@@ -8,8 +8,15 @@
     <title>MosFlowers — демоверсия цветочного магазина</title>
     <link rel="icon" href="./flower.svg" type="image/svg+xml" />
     <link rel="preload" href="./images/peony.webp" as="image" fetchpriority="high" />
-    <script type="module" crossorigin src="./assets/index-SMKoxhNy.js"></script>
+    <script type="module" crossorigin src="./assets/index-SMKoxhNy.js?v=catalog-nav"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-BQqTA3F3.css">
+    <style>
+      .collection-catalog { display: flex; justify-content: center; margin: clamp(8px, 1.5svh, 20px) 0 0; }
+      .collection-catalog a { display: inline-flex; align-items: center; gap: .55em; min-height: 44px; padding: 0 1.1em; border: 1px solid #dfe1e4; border-radius: 999px; color: var(--ink); font-size: 15px; font-weight: 550; }
+      .collection-catalog a:hover { background: #f3f5f7; }
+      .collection-catalog a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+      .collection-catalog .icon { width: 1em; height: 1em; }
+    </style>
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -32,6 +39,7 @@
           MosFlowers
         </a>
         <nav class="navigation" aria-label="Основная навигация">
+          <a href="./catalog/">Каталог</a>
           <a href="#collection">Букеты</a>
           <a href="#about">О нас</a>
           <a href="#delivery">Доставка</a>
@@ -115,6 +123,7 @@
           </div>
           <div class="products" role="group" aria-label="Коллекция букетов"></div>
           <div class="collection-progress" aria-hidden="true"><span></span></div>
+          <p class="collection-catalog"><a href="./catalog/">Весь каталог <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></p>
         </div>
       </section>
 
