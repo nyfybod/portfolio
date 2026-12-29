@@ -47,8 +47,8 @@
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration:.24s; }
 }
 `;
-  // Native same-origin cross-document transition where available. No intercepted links.
-  if (!reduced.matches && "onpageswap" in window) css.textContent += "@view-transition { navigation:auto; }";
+  // Cross-document transitions may opt in through an early static head rule on both pages.
+  // Deferred styles are too late for reliable cross-document opt-in. The real links also work without it.
   document.head.append(css);
 
   const main = document.querySelector(".header .navigation");
@@ -184,7 +184,7 @@
       if (!ready || destroyed) return;
       const selected=active();
       if (pending && selected===pending) { pending=null; clearTimeout(timer); }
-      const link=held || pending || hover || focus || selected;
+      const link=held || pending || focus || hover || selected;
       const box=link && geometry.get(link);
       if (!box || !box[2] || !box[3]) {
         shown=false; nav.classList.remove("mf-nav-visible");
@@ -232,7 +232,9 @@
       if (e.pointerType!=="mouse" && e.pointerType!=="pen") return;
       point(e);
       const link=find(e.target);
-      if (link && link!==hover) { hover=link; move(); }
+      const fromKeyboard=!!focus && e.type==="pointermove";
+      if(fromKeyboard) focus=null;
+      if (link && (link!==hover || fromKeyboard)) { hover=link; move(); }
       else if(shown && !frame) place();
     }
     on(nav,"pointermove",track,{passive:true});
@@ -253,7 +255,9 @@
     },{capture:true});
     on(window,"resize",queueMeasure,{passive:true});
     on(window,"pageshow",()=>{ pending=null; hover=null; focus=null; held=null; pointer=null; clearTimeout(timer); measure(true); });
-    on(window,"pageswap",()=>{ if (pending) move(true); });
+    // A native transition may still be skipped by the browser. Always preserve regular navigation.
+    on(window,"pageswap",e=>{ if (pending) move(true); e.viewTransition?.ready.catch(()=>{}); });
+    on(window,"pagereveal",e=>{ e.viewTransition?.ready.catch(()=>{}); });
     on(reduced,"change",()=>measure(true));
     if (document.fonts) document.fonts.ready.then(()=>{if(!destroyed)measure(true);});
     const ro=typeof ResizeObserver==="function"?new ResizeObserver(queueMeasure):null;
