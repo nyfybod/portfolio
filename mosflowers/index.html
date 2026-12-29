@@ -8,7 +8,7 @@
     <title>MosFlowers — демоверсия цветочного магазина</title>
     <link rel="icon" href="./flower.svg" type="image/svg+xml" />
     <link rel="preload" href="./images/peony.webp" as="image" fetchpriority="high" />
-    <script type="module" crossorigin src="./assets/index-SMKoxhNy.js?v=catalog-nav"></script>
+    <script type="module" crossorigin src="./assets/index-SMKoxhNy.js?v=hero-autoplay-10s"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-BQqTA3F3.css">
     <style>
       .collection-catalog { display: flex; justify-content: center; margin: clamp(8px, 1.5svh, 20px) 0 0; }
@@ -16,6 +16,14 @@
       .collection-catalog a:hover { background: #f3f5f7; }
       .collection-catalog a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
       .collection-catalog .icon { width: 1em; height: 1em; }
+
+      /* Auto-rotating opening scene: only a discreet pause/play button, next to the bouquet. */
+      #home .hero-bottom { justify-content: flex-end; gap: clamp(8px, .9vw, 16px); }
+      #home .hero-autoplay { --diameter: clamp(42px, 3.2vw, 54px); --tint: #ffffff52; flex: none; }
+      #home .hero-autoplay[hidden] { display: none !important; }
+      #home .hero-autoplay:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+      #home .feature { min-width: 0; }
+      @media (width <= 680px) { #home .hero-bottom { gap: 7px; } #home .hero-autoplay { --diameter: 44px; } }
 
       /* Final scene: same MosFlowers spacing, type and translucent material. */
       .map-section { background: radial-gradient(ellipse at 86% 10%, #e8f5fe 0%, transparent 62%), linear-gradient(160deg, #fff 24%, #f6faff 67%, #e8f5fe 100%); display: flex; flex-direction: column; min-height: 100svh; }
@@ -110,23 +118,15 @@
             </a>
           </div>
           <div class="hero-bottom">
-            <div class="controls">
-              <button type="button" class="circle" data-slide="-1" aria-label="Предыдущий букет">
-                <svg class="icon reverse" aria-hidden="true"><use href="#arrow"/></svg>
-              </button>
-              <button type="button" class="circle" data-slide="1" aria-label="Следующий букет">
-                <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
-              </button>
-              <div class="counter" aria-hidden="true">
-                <span class="current">01</span><span class="track"><span></span></span><span>03</span>
-              </div>
-            </div>
-            <div class="feature" aria-live="polite" aria-atomic="true">
+            <div class="feature" aria-live="off" aria-atomic="true">
               <button type="button" class="feature-link" aria-haspopup="dialog" data-product="peony">
                 <span>Пионы Корал Шарм</span>
                 <svg class="icon diagonal" aria-hidden="true"><use href="#arrow"/></svg>
               </button>
             </div>
+            <button type="button" class="circle hero-autoplay" data-hero-autoplay hidden aria-label="Приостановить автоматическую смену цветов" title="Приостановить автоматическую смену цветов">
+              <svg class="icon" aria-hidden="true"><use href="#pause"/></svg>
+            </button>
           </div>
         </div>
       </section>
