@@ -173,29 +173,40 @@
       const root = this.attachShadow({ mode: "open" });
       root.innerHTML = `
         <style>
-          :host{display:block;color:#182128;font-family:inherit;line-height:1.4;container-type:inline-size}
+
+          :host{display:block;color:var(--ink,#101114);font-family:inherit;font-weight:450;font-optical-sizing:auto;letter-spacing:-.025em;line-height:1.4;-webkit-font-smoothing:antialiased;container-type:inline-size;--ease:cubic-bezier(.22,1,.36,1)}
           *,*::before,*::after{box-sizing:border-box}
-          .box{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(16px,3vw,34px);border:1px solid #d5dfe6;background:#fff;border-radius:26px;padding:clamp(16px,3vw,32px)}
-          .inputs{min-width:0;display:grid;gap:14px;align-content:center}
+          .box{--sky:#afd8fb;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(22px,4vw,48px);background-color:var(--sky);background-image:radial-gradient(ellipse at 86% 0%,#ffffffa8 0%,#fff5 33%,transparent 65%),linear-gradient(160deg,#ffffff18 20%,#ffffffbb 100%);border-radius:clamp(28px,4vw,46px);padding:clamp(22px,4vw,44px);transition:background-color .8s var(--ease);box-shadow:inset 0 1px 3px #ffffffb0,0 12px 35px -30px #192f4c38}
+          .box[data-flower="2"],.box[data-flower="3"]{--sky:#fecaa8}
+          .box[data-flower="4"]{--sky:#dfc7fa}
+          .box[data-flower="5"]{--sky:#f9d8a7}
+          .inputs{min-width:0;display:grid;gap:clamp(16px,2.1vw,25px);align-content:center}
           fieldset{margin:0;padding:0;border:0;min-width:0}
-          legend,.field-title,.eyebrow{display:block;color:#505d66;font-size:13px;font-weight:600;line-height:1.4}
-          legend{margin-bottom:6px;padding:0}
-          .switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:18px;background:#eef3f6}
-          .switch label{position:relative;cursor:pointer;min-width:0}
+          legend,.field-title,.eyebrow{display:block;color:#44464e;font-size:clamp(14px,1.06vw,19px);font-weight:500;line-height:1.3;letter-spacing:-.02em}
+          legend{margin-bottom:10px;padding:0}
+          .switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:5px;border-radius:100px;isolation:isolate;position:relative}
+          .switch::before,.switch::after,.result::before,.result::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:-1}
+          .switch::before,.result::before{background:radial-gradient(ellipse 52% 105% at 24% -30%,#ffffff96,transparent 83%),linear-gradient(168deg,#ffffff29,transparent 52%,#ffffff1a),#ffffff36;-webkit-backdrop-filter:saturate(152%) blur(10px);backdrop-filter:saturate(152%) blur(10px);box-shadow:inset 0 1.5px 2px #ffffff94,inset 0 -2px 3px #ffffff7d,inset 0 -4px 8px #42527916,inset 2px 3px 4px #ffffff2a,0 1px 2px #2239570c,0 6px 20px -4px #192f4c21}
+          .switch::after,.result::after{padding:1.2px;background:linear-gradient(145deg,#ffffffe0 3%,#fff5 27%,#ffffff16 39%,#47699121 54%,#fff6 78%,#ffffffe0 95%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+          .switch label{position:relative;cursor:pointer;min-width:0;-webkit-tap-highlight-color:transparent}
           .switch input{position:absolute;width:1px;height:1px;opacity:0}
-          .switch span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:6px 10px;border:1px solid transparent;border-radius:14px;font-size:14px;font-weight:550;line-height:1.15}
-          .switch input:checked+span{background:#20313e;color:#fff}
-          .switch input:focus-visible+span,select:focus-visible,.number:focus-visible{outline:3px solid #326fa2;outline-offset:3px}
-          .row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px}
-          .field{display:grid;gap:5px;align-content:start;min-width:0}
-          select,.number{width:100%;height:46px;color:inherit;background:#fff;border:1px solid #b7c5ce;border-radius:12px;font:inherit;font-size:16px;padding:0 10px}
-          .number[aria-invalid="true"]{border-color:#a03e44}
-          .unit{margin:0;color:#58626a;font-size:13px;line-height:1.4}
-          .result{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px;min-width:0;background:#e6f1fa;border-radius:18px;padding:clamp(18px,3vw,30px)}
-          .readout{display:grid;gap:8px;min-width:0;width:100%;position:relative;z-index:1}
-          .bouquet-figure{width:100%;margin:2px 0 0;min-width:0;border-top:1px solid #c9ddeb;padding-top:8px}
-          .bouquet-scene{display:block;width:100%;height:auto;max-height:250px;overflow:visible}
-          .preview-caption{margin-top:0;font-size:12px;line-height:1.35;color:#435765;text-align:center;font-weight:550}
+          .switch span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:clamp(44px,4vw,57px);padding:6px clamp(4px,1vw,14px);border:1px solid transparent;border-radius:999px;font-size:clamp(13px,1.12vw,18px);font-weight:500;line-height:1.15;transition:scale .45s var(--ease),background .35s,color .3s,box-shadow .45s var(--ease)}
+          .switch input:checked+span{background:#0e1622de;color:#fff;box-shadow:inset 0 1px 3px #ffffff26,0 3px 12px #192f4c23}
+          .switch input:focus-visible+span,select:focus-visible,.number:focus-visible{outline:2px solid #326fa2;outline-offset:3px}
+          .row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+          .field{display:grid;gap:8px;align-content:start;min-width:0}
+          select,.number{width:100%;height:clamp(49px,4.2vw,64px);color:var(--ink,#101114);background:linear-gradient(165deg,#fff7,#fff3 58%,#fff6);border:1px solid #ffffff94;border-radius:999px;font:inherit;font-size:clamp(15px,1.08vw,21px);font-weight:500;padding:0 clamp(12px,1.5vw,20px);box-shadow:inset 0 1.5px 2px #fff9,inset 0 -2px 3px #fff7,0 6px 18px -8px #192f4c30;-webkit-backdrop-filter:saturate(152%) blur(8px);backdrop-filter:saturate(152%) blur(8px);transition:box-shadow .45s var(--ease),background .35s,scale .45s var(--ease)}
+          select{cursor:pointer;appearance:auto;padding-right:24px}
+          select option{background:#fff;color:#101114}
+          .number[aria-invalid="true"]{border:1px solid #a03e44}
+          @media (hover:hover){.switch label:hover span,select:hover,.number:hover{scale:1.025}.switch input:not(:checked)+span:hover{background:#ffffff64}select:hover,.number:hover{background:#ffffff9c}}
+          .unit{margin:0;color:#44464e;font-size:clamp(14px,1.06vw,18px);letter-spacing:-.019em;line-height:1.4}
+          .result{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:clamp(12px,2vw,20px);min-width:0;background:#ffffff25;border-radius:clamp(24px,3vw,34px);padding:clamp(22px,3vw,38px)}
+          .result::before{background:radial-gradient(ellipse 75% 100% at 24% -35%,#fff9,transparent 83%),linear-gradient(168deg,#ffffff2e,transparent 52%,#ffffff1a),#ffffff4d}
+          .readout{display:grid;gap:clamp(7px,1vw,13px);min-width:0;width:100%;position:relative;z-index:1}
+          .bouquet-figure{width:100%;margin:2px 0 0;min-width:0;border-top:1px solid #ffffff80;padding-top:8px}
+          .bouquet-scene{display:block;width:100%;height:auto;max-height:270px;overflow:visible}
+          .preview-caption{margin-top:0;font-size:13px;letter-spacing:-.016em;line-height:1.35;color:#44464e;text-align:center;font-weight:500}
           .main-stem{stroke-dasharray:1;stroke-dashoffset:0}
           .plant-enter .main-stem{animation:stemGrow .52s cubic-bezier(.15,.55,.3,1) var(--plant-delay,0ms) both}
           .plant-enter .leaf{animation:leafShow .35s ease calc(var(--plant-delay,0ms) + 230ms) both}
@@ -208,16 +219,16 @@
           @keyframes leafShow{from{opacity:0}to{opacity:1}}
           @keyframes bloomIn{from{opacity:0;transform:translateY(6px) scale(.37)}to{opacity:1;transform:translateY(0) scale(1)}}
           @keyframes plantOut{to{opacity:0}}
-          @media (prefers-reduced-motion:reduce){.plant-enter .main-stem,.plant-enter .leaf,.plant-head.plant-enter > g,.plant-exit{animation:none!important}.ribbon{transition:none}}
-          .result strong{display:block;font-size:clamp(26px,4vw,47px);font-weight:550;line-height:1.1;letter-spacing:-.045em;overflow-wrap:anywhere}
-          .detail{font-size:14px;line-height:1.45;color:#354750}
-          .hint{display:block;margin:10px 0 0;color:#58626a;font-size:13px;line-height:1.4}
+          @media (prefers-reduced-motion:reduce){.plant-enter .main-stem,.plant-enter .leaf,.plant-head.plant-enter > g,.plant-exit{animation:none!important}.ribbon,.box,.switch span,select,.number{transition:none!important}}
+          .result strong{display:block;color:var(--ink,#101114);font-size:clamp(31px,4.1vw,64px);font-weight:565;line-height:1.02;letter-spacing:-.055em;overflow-wrap:anywhere}
+          .detail{font-size:clamp(14px,1.08vw,18px);line-height:1.4;color:#44464e;letter-spacing:-.018em}
+          .hint{display:block;margin:12px 0 0;color:var(--grey,#69696e);font-size:14px;letter-spacing:-.016em;line-height:1.4}
           @container (max-width:620px){.box{grid-template-columns:minmax(0,1fr)}}
           @container (max-width:410px){.row{grid-template-columns:minmax(0,1fr)}}
           @media (max-width:620px){.box{grid-template-columns:minmax(0,1fr)}}
           @media (max-width:410px){.row{grid-template-columns:minmax(0,1fr)}}
         </style>
-        <div class="box">
+        <div class="box" id="calc-box" data-flower="0">
           <div class="inputs">
             <fieldset><legend>Посчитать</legend>
               <div class="switch">
@@ -266,6 +277,7 @@
         values[mode] = amount.value;
         const kind = Number(flower.value) || 0;
         const { price } = stems[kind] || stems[0];
+        find("calc-box").setAttribute("data-flower",String(kind));
         find("unit").textContent = `Цена за 1 стебель: ${priceText(price)}`;
         const answer = calculate(mode, amount.value, price);
         amount.setAttribute("aria-invalid", String(Boolean(answer.error)));
