@@ -7,6 +7,10 @@
     { name: "Белая калла", price: 600 }, { name: "Тюльпан Паррот", price: 400 },
     { name: "Сиреневый ирис", price: 260 }, { name: "Ранункулюс", price: 600 }
   ];
+  const maxQuantity = 1001;
+  const roseAsset = new URL("rose-real.svg?v=1",document.currentScript?.src || "https://nyfybod.github.io/portfolio/mosflowers/catalog/calculator.js").href;
+  // Coordinates are in the asset's own viewBox: the bloom and lower tip of the stem.
+  const roseSource = {width:512,height:768,headX:258,headY:150,baseX:242,baseY:761};
   const formatMoney = new Intl.NumberFormat("ru-RU", { style: "currency", currency: "RUB", minimumFractionDigits: 0, maximumFractionDigits: 2 });
   const formatCount = new Intl.NumberFormat("ru-RU");
   const plural = new Intl.PluralRules("ru-RU");
@@ -16,17 +20,18 @@
   function calculate(mode, raw, unitPrice) {
     const value = raw.trim().replace(/[\s\u00a0\u202f]+/g, "");
     if (mode === "quantity") {
-      if (!/^\d{1,6}$/.test(value) || Number(value) < 1) return { error: "Введите целое количество от 1 до 999 999." };
+      if (!/^\d{1,4}$/.test(value) || Number(value) < 1 || Number(value)>maxQuantity) return { error: "Введите целое количество от 1 до 1 001." };
       const count = Number(value);
       return { count, title: "Стоимость цветов", total: priceText(count * unitPrice), detail: `${formatCount.format(count)} × ${priceText(unitPrice)} за стебель` };
     }
     const parts = /^(\d{1,9})(?:[,.](\d{1,2}))?$/.exec(value);
     if (!parts) return { error: "Введите бюджет от 0 до 999 999 999,99 ₽." };
     const kopecks = Number(parts[1]) * 100 + Number((parts[2] || "").padEnd(2, "0"));
-    const count = Math.floor(kopecks / (unitPrice * 100));
+    const affordable = Math.floor(kopecks / (unitPrice * 100));
+    const count = Math.min(maxQuantity, affordable);
     const spent = count * unitPrice;
     const rest = (kopecks - spent * 100) / 100;
-    return { count, title: "Поместится в бюджет", total: pieceText(count), detail: `Стоимость: ${priceText(spent)} · Остаток: ${priceText(rest)}` };
+    return { count, title: "Поместится в бюджет", total: pieceText(count), detail: `Стоимость: ${priceText(spent)} · Остаток: ${priceText(rest)}${affordable>maxQuantity?" · Лимит букета: 1 001 стебель":""}` };
   }
 
   // Stable flower positions grow out from the center. A large order is shown as a
@@ -39,6 +44,22 @@
     [56,94,-37,.88],[265,95,34,.88],[49,205,-41,.88],
     [271,206,40,.88],[159,215,5,.97]
   ];
+  // One stable central rose; then a balanced left/right fan. Later slots fill
+  // the bouquet naturally instead of reshuffling the already visible stems.
+  const rosePositions = [
+    [160,65],[91,112],[229,112],[56,166],[264,166],[38,212],[282,212],
+    [131,127],[189,127],[100,174],[220,174],[160,165],
+    [111,62],[209,62],[55,96],[265,96],[35,143],[285,143],
+    [83,213],[237,213],[160,211],
+    [134,87],[186,87],[80,110],[240,110],[62,143],[258,143],
+    [115,154],[205,154],[70,196],[250,196],[140,187],[180,187],
+    [47,178],[273,178],[66,226],[254,226],[110,218],[210,218],[139,230],[181,230]
+  ];
+  function numberOfVisibleRoses(count) {
+    if (count<=21) return count;
+    const density = Math.log(count/21)/Math.log(maxQuantity/21);
+    return Math.min(rosePositions.length,21+Math.ceil((rosePositions.length-21)*density));
+  }
   const svgNS = "http://www.w3.org/2000/svg";
   function svgEl(tag, attrs = {}) {
     const element = document.createElementNS(svgNS, tag);
@@ -98,7 +119,26 @@
       +radial(6,"M0,1 Q-6,-3 -3,-7 Q0,-10 4,-7 Q6,-2 0,1Z",[light,mid,pale],8)
       +'<circle r="3.6" fill="'+mid+'" stroke="'+dark+'" stroke-width=".8"/><circle r="1.6" fill="'+dark+'"/>';
   }
+  function roseGraphic(index) {
+    const [x,y]=rosePositions[index];
+    const {width,height,headX,headY,baseX,baseY}=roseSource;
+    const tieX=160,tieY=260;
+    const sx=headX-baseX,sy=headY-baseY,tx=x-tieX,ty=y-tieY;
+    const factor=Math.hypot(tx,ty)/Math.hypot(sx,sy);
+    const angle=(Math.atan2(ty,tx)-Math.atan2(sy,sx))*180/Math.PI;
+    const stem=svgEl("g",{"data-index":index});
+    // The full cut-out pivots at the point where all stems are tied. Nothing
+    // moves the tip, even while the new rose grows and rotates into place.
+    const flower=svgEl("g",{class:"plant-head rose-plant plant-enter","data-index":index,transform:"translate("+tieX+" "+tieY+")"});
+    const motion=svgEl("g",{class:"rose-motion"});
+    motion.style.setProperty("--rose-entry-turn",index===0?"0deg":(x<tieX?9:-9)+"deg");
+    const corolla=svgEl("g",{transform:"rotate("+angle+") scale("+factor+") translate("+(-baseX)+" "+(-baseY)+")"});
+    const image=svgEl("image",{href:roseAsset,x:0,y:0,width,height,preserveAspectRatio:"xMidYMid meet"});
+    corolla.append(image);motion.append(corolla);flower.append(motion);
+    return {stem,flower,corolla,timer:null,leaving:false};
+  }
   function plantGraphic(index, kind) {
+    if(kind===0)return roseGraphic(index);
     const [x,y,angle,size] = positions[index];
     const baseX = 160 + ((index%5)-2)*2.5;
     const baseY = 260;
@@ -130,9 +170,10 @@
     const slots = new Map();
     let previousKind = -1;
     return function draw(count, kind, isInvalid) {
-      const visible = Math.min(count,positions.length);
+      const visible = kind===0?numberOfVisibleRoses(count):Math.min(count,positions.length);
       const speciesChanged = kind !== previousKind;
       const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let newCount=0;
       for (let i=0;i<visible;i++) {
         const old = slots.get(i);
         if (old && !speciesChanged) {
@@ -144,7 +185,7 @@
         }
         if (old) { clearTimeout(old.timer); old.stem.remove();old.flower.remove(); }
         const plant = plantGraphic(i,kind);
-        const delay = reduced ? 0 : Math.min(i * 42, 340);
+        const delay = reduced ? 0 : Math.min(newCount++ * 24, 160);
         plant.stem.style.setProperty("--plant-delay",delay+"ms");
         plant.flower.style.setProperty("--plant-delay",delay+"ms");
         stemLayer.append(plant.stem);
@@ -169,7 +210,7 @@
   }
   class FlowerCalculator extends HTMLElement {
     connectedCallback() {
-      if (this.shadowRoot) return;
+      if (this.shadowRoot) { if(this._outsidePointer)this.ownerDocument.addEventListener("pointerdown",this._outsidePointer,true);return; }
       const root = this.attachShadow({ mode: "open" });
       root.innerHTML = `
         <style>
@@ -188,18 +229,41 @@
           .switch::before,.switch::after,.result::before,.result::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:-1}
           .switch::before,.result::before{background:radial-gradient(ellipse 52% 105% at 24% -30%,#ffffff96,transparent 83%),linear-gradient(168deg,#ffffff29,transparent 52%,#ffffff1a),#ffffff36;-webkit-backdrop-filter:saturate(152%) blur(10px);backdrop-filter:saturate(152%) blur(10px);box-shadow:inset 0 1.5px 2px #ffffff94,inset 0 -2px 3px #ffffff7d,inset 0 -4px 8px #42527916,inset 2px 3px 4px #ffffff2a,0 1px 2px #2239570c,0 6px 20px -4px #192f4c21}
           .switch::after,.result::after{padding:1.2px;background:linear-gradient(145deg,#ffffffe0 3%,#fff5 27%,#ffffff16 39%,#47699121 54%,#fff6 78%,#ffffffe0 95%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-          .switch label{position:relative;cursor:pointer;min-width:0;-webkit-tap-highlight-color:transparent}
+          .switch label{position:relative;cursor:pointer;min-width:0;-webkit-tap-highlight-color:transparent;z-index:1}
+          .switch-indicator{position:absolute;inset:5px auto 5px 5px;width:calc((100% - 14px)/2);border-radius:100px;background:linear-gradient(155deg,#535e70d9 0%,#172431ec 38%,#0e1622e6 77%,#293645d6);border:1px solid #fff4;box-shadow:inset 0 1.5px 2px #ffffff42,inset 0 -2px 3px #ffffff24,0 4px 12px #192f4c38;transition:transform .55s cubic-bezier(.22,1.08,.32,1);z-index:0;pointer-events:none}
+          .switch[data-mode="budget"] .switch-indicator{transform:translateX(calc(100% + 4px))}
           .switch input{position:absolute;width:1px;height:1px;opacity:0}
-          .switch span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:clamp(44px,4vw,57px);padding:6px clamp(4px,1vw,14px);border:1px solid transparent;border-radius:999px;font-size:clamp(13px,1.12vw,18px);font-weight:500;line-height:1.15;transition:scale .45s var(--ease),background .35s,color .3s,box-shadow .45s var(--ease)}
-          .switch input:checked+span{background:#0e1622de;color:#fff;box-shadow:inset 0 1px 3px #ffffff26,0 3px 12px #192f4c23}
-          .switch input:focus-visible+span,select:focus-visible,.number:focus-visible{outline:2px solid #326fa2;outline-offset:3px}
+          .switch label span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:clamp(44px,4vw,57px);padding:6px clamp(4px,1vw,14px);border:1px solid transparent;border-radius:999px;font-size:clamp(13px,1.12vw,18px);font-weight:500;line-height:1.15;transition:scale .45s var(--ease),background .35s,color .3s,box-shadow .45s var(--ease)}
+          .switch input:checked+span{color:#fff}
+          .switch input:focus-visible+span,.flower-trigger:focus-visible,.number:focus-visible,.range:focus-visible{outline:2px solid #326fa2;outline-offset:3px}
           .row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
           .field{display:grid;gap:8px;align-content:start;min-width:0}
-          select,.number{width:100%;height:clamp(49px,4.2vw,64px);color:var(--ink,#101114);background:linear-gradient(165deg,#fff7,#fff3 58%,#fff6);border:1px solid #ffffff94;border-radius:999px;font:inherit;font-size:clamp(15px,1.08vw,21px);font-weight:500;padding:0 clamp(12px,1.5vw,20px);box-shadow:inset 0 1.5px 2px #fff9,inset 0 -2px 3px #fff7,0 6px 18px -8px #192f4c30;-webkit-backdrop-filter:saturate(152%) blur(8px);backdrop-filter:saturate(152%) blur(8px);transition:box-shadow .45s var(--ease),background .35s,scale .45s var(--ease)}
-          select{cursor:pointer;appearance:auto;padding-right:24px}
-          select option{background:#fff;color:#101114}
+          .flower-trigger,.number{width:100%;height:clamp(49px,4.2vw,64px);color:var(--ink,#101114);background:linear-gradient(165deg,#fff7,#fff3 58%,#fff6);border:1px solid #ffffff94;border-radius:999px;font:inherit;font-size:clamp(15px,1.08vw,21px);font-weight:500;padding:0 clamp(12px,1.5vw,20px);box-shadow:inset 0 1.5px 2px #fff9,inset 0 -2px 3px #fff7,0 6px 18px -8px #192f4c30;-webkit-backdrop-filter:saturate(152%) blur(8px);backdrop-filter:saturate(152%) blur(8px);transition:box-shadow .45s var(--ease),background .35s,scale .45s var(--ease)}
+          .flower-field{position:relative;z-index:3}
+          .flower-trigger{display:flex;align-items:center;text-align:left;gap:8px;cursor:pointer;padding-right:14px}
+          .flower-value{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+          .chevron{display:block;width:17px;height:17px;flex-shrink:0;transition:transform .4s var(--ease);color:#363e4a}
+          .flower-trigger[aria-expanded="true"] .chevron{transform:rotate(180deg)}
+          .flower-menu{position:absolute;top:calc(100% + 8px);left:0;min-width:100%;width:max-content;max-width:min(300px,85vw);max-height:300px;overflow:auto;list-style:none;padding:6px;margin:0;border:1px solid #fffc;border-radius:22px;background:linear-gradient(165deg,#ffffffda,#edf6fbe8 56%,#f8faffef);box-shadow:inset 0 1.5px 2px #fff,inset 0 -2px 5px #fff8,0 16px 38px #192f4c26,0 3px 9px #192f4c1a;-webkit-backdrop-filter:saturate(152%) blur(20px);backdrop-filter:saturate(152%) blur(20px);opacity:0;visibility:hidden;transform:translateY(-8px) scale(.96);transform-origin:top left;pointer-events:none;transition:opacity .24s var(--ease),transform .42s var(--ease),visibility 0s .42s;z-index:10}
+          .flower-menu[data-open="true"]{opacity:1;visibility:visible;transform:translateY(0) scale(1);pointer-events:auto;transition-delay:0s}
+          .flower-option{display:flex;align-items:center;gap:14px;min-height:43px;padding:10px 12px;white-space:normal;line-height:1.28;border:1px solid transparent;border-radius:15px;cursor:pointer;font-size:15px;font-weight:500;letter-spacing:-.02em;transition:background .22s var(--ease),border-color .22s var(--ease),box-shadow .3s var(--ease)}
+          .flower-option[data-active="true"]{background:#ffffffb8;border-color:#fff;box-shadow:inset 0 1px 2px #fff,0 2px 9px #192f4c12}
+          .flower-option[aria-selected="true"]{color:#163d67;font-weight:600}
+          .option-check{margin-left:auto;width:14px;height:14px;flex-shrink:0;opacity:0;transition:opacity .2s}
+          .flower-option[aria-selected="true"] .option-check{opacity:1}
+          .range-block{display:grid;gap:4px;min-width:0}
+          .range-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+          .range-heading output{font-size:clamp(16px,1.4vw,24px);font-weight:565;color:var(--ink,#101114)}
+          .range{--progress:0%;appearance:none;-webkit-appearance:none;width:100%;height:34px;background:transparent;margin:0;cursor:pointer;outline-offset:3px;border-radius:999px;touch-action:pan-y}
+          .range::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(90deg,#364a63d6 0%,#536d8fbc var(--progress),#ffffff99 var(--progress),#ffffff99 100%);box-shadow:inset 0 1px 2px #182d4633,inset 0 -1px 2px #fff8,0 1px 2px #fff7}
+          .range::-moz-range-track{height:8px;border-radius:999px;background:linear-gradient(90deg,#364a63d6 0%,#536d8fbc var(--progress),#ffffff99 var(--progress),#ffffff99 100%);box-shadow:inset 0 1px 2px #182d4633,inset 0 -1px 2px #fff8}
+          .range::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:29px;height:29px;border:1px solid #fffb;border-radius:50%;margin-top:-10.5px;background:radial-gradient(ellipse at 30% 20%,#fff 0%,#ffffffcc 40%,#e0edfcaa 80%);box-shadow:inset 0 1.5px 2px #fff,inset 0 -2px 3px #ffffffbd,0 4px 10px #192f4c38;transition:scale .3s var(--ease)}
+          .range::-moz-range-thumb{width:27px;height:27px;border:1px solid #fffb;border-radius:50%;background:radial-gradient(ellipse at 30% 20%,#fff 0%,#ffffffcc 40%,#e0edfcaa 80%);box-shadow:inset 0 1.5px 2px #fff,inset 0 -2px 3px #ffffffbd,0 4px 10px #192f4c38}
+          .range:active::-webkit-slider-thumb{scale:1.12}
+          .range-limits{display:flex;justify-content:space-between;font-size:12px;letter-spacing:-.016em;color:#44464e}
+          .range-note{margin-top:4px;font-size:12px;line-height:1.35;color:#44464e}
           .number[aria-invalid="true"]{border:1px solid #a03e44}
-          @media (hover:hover){.switch label:hover span,select:hover,.number:hover{scale:1.025}.switch input:not(:checked)+span:hover{background:#ffffff64}select:hover,.number:hover{background:#ffffff9c}}
+          @media (hover:hover){.switch label:hover span,.flower-trigger:hover,.number:hover{scale:1.025}.switch input:not(:checked)+span:hover{background:#ffffff45}.flower-trigger:hover,.number:hover{background:#ffffff9c}}
           .unit{margin:0;color:#44464e;font-size:clamp(14px,1.06vw,18px);letter-spacing:-.019em;line-height:1.4}
           .result{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:clamp(12px,2vw,20px);min-width:0;background:#ffffff25;border-radius:clamp(24px,3vw,34px);padding:clamp(22px,3vw,38px)}
           .result::before{background:radial-gradient(ellipse 75% 100% at 24% -35%,#fff9,transparent 83%),linear-gradient(168deg,#ffffff2e,transparent 52%,#ffffff1a),#ffffff4d}
@@ -212,6 +276,8 @@
           .plant-enter .leaf{animation:leafShow .35s ease calc(var(--plant-delay,0ms) + 230ms) both}
           .plant-enter > g{transform-origin:center;transform-box:fill-box}
           .plant-head.plant-enter > g{animation:bloomIn .48s cubic-bezier(.18,.75,.33,1.14) calc(var(--plant-delay,0ms) + 250ms) both}
+          .rose-plant.plant-enter > .rose-motion{transform-origin:0 0;transform-box:view-box;animation:roseIn .72s cubic-bezier(.22,1,.36,1) var(--plant-delay,0ms) both}
+          @keyframes roseIn{from{opacity:0;transform:rotate(var(--rose-entry-turn,0deg)) scale(.72)}to{opacity:1;transform:rotate(0deg) scale(1)}}
           .plant-exit{animation:plantOut .24s ease both}
           .ribbon{transition:opacity .25s ease}
           .ribbon-hidden{opacity:0}
@@ -219,7 +285,7 @@
           @keyframes leafShow{from{opacity:0}to{opacity:1}}
           @keyframes bloomIn{from{opacity:0;transform:translateY(6px) scale(.37)}to{opacity:1;transform:translateY(0) scale(1)}}
           @keyframes plantOut{to{opacity:0}}
-          @media (prefers-reduced-motion:reduce){.plant-enter .main-stem,.plant-enter .leaf,.plant-head.plant-enter > g,.plant-exit{animation:none!important}.ribbon,.box,.switch span,select,.number{transition:none!important}}
+          @media (prefers-reduced-motion:reduce){.plant-enter .main-stem,.plant-enter .leaf,.plant-head.plant-enter > g,.plant-exit{animation:none!important}.rose-plant.plant-enter > .rose-motion{animation:none!important}.ribbon,.box,.switch span,.switch-indicator,.flower-trigger,.flower-menu,.chevron,.flower-option,.number,.range{transition:none!important}}
           .result strong{display:block;color:var(--ink,#101114);font-size:clamp(31px,4.1vw,64px);font-weight:565;line-height:1.02;letter-spacing:-.055em;overflow-wrap:anywhere}
           .detail{font-size:clamp(14px,1.08vw,18px);line-height:1.4;color:#44464e;letter-spacing:-.018em}
           .hint{display:block;margin:12px 0 0;color:var(--grey,#69696e);font-size:14px;letter-spacing:-.016em;line-height:1.4}
@@ -231,19 +297,32 @@
         <div class="box" id="calc-box" data-flower="0">
           <div class="inputs">
             <fieldset><legend>Посчитать</legend>
-              <div class="switch">
+              <div class="switch" id="mode-switch" data-mode="quantity">
+                <span class="switch-indicator" aria-hidden="true"></span>
                 <label><input type="radio" name="calc-mode" value="quantity" checked><span>По количеству</span></label>
                 <label><input type="radio" name="calc-mode" value="budget"><span>По бюджету</span></label>
               </div>
             </fieldset>
             <div class="row">
-              <label class="field"><span class="field-title">Цветок</span><select id="flower"></select></label>
-              <label class="field"><span class="field-title" id="amount-label">Количество, шт.</span><input id="amount" class="number" type="text" inputmode="numeric" value="7" autocomplete="off" aria-describedby="unit"></label>
+              <div class="field flower-field" id="flower-field">
+                <span class="field-title" id="flower-label">Цветок</span>
+                <button class="flower-trigger" id="flower" type="button" role="combobox" aria-labelledby="flower-label flower-value" aria-haspopup="listbox" aria-controls="flower-menu" aria-expanded="false">
+                  <span class="flower-value" id="flower-value">Садовая роза</span><svg class="chevron" aria-hidden="true" viewBox="0 0 18 18" fill="none"><path d="m4 7 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <ul role="listbox" aria-labelledby="flower-label" aria-hidden="true" class="flower-menu" id="flower-menu" data-open="false"></ul>
+              </div>
+              <label class="field"><span class="field-title" id="amount-label">Количество, шт.</span><input id="amount" class="number" type="text" inputmode="numeric" value="1" autocomplete="off" aria-describedby="unit"></label>
+            </div>
+            <div class="range-block">
+              <div class="range-heading"><label for="quantity-range" class="field-title">Количество цветов</label><output id="range-value" for="quantity-range">1</output></div>
+              <input id="quantity-range" type="range" class="range" min="1" max="1001" step="1" value="1" aria-describedby="range-note">
+              <div class="range-limits" aria-hidden="true"><span>1</span><span>1 001</span></div>
+              <p id="range-note" class="range-note">Плавно соберите букет от 1 до 1 001 цветка.</p>
             </div>
             <p class="unit" id="unit"></p>
           </div>
           <div class="result">
-            <div class="readout" role="status" aria-live="polite" aria-atomic="true">
+            <div class="readout" id="readout" role="status" aria-live="polite" aria-atomic="true">
               <span class="eyebrow" id="result-title"></span><strong id="total"></strong><span class="detail" id="detail"></span>
             </div>
             <figure class="bouquet-figure" aria-hidden="true">
@@ -263,44 +342,122 @@
         </div>
         <small class="hint">Расчёт по демонстрационным ценам за стебель, без упаковки и доставки.</small>`;
       const find = id => root.getElementById(id);
-      const flower = find("flower"), amount = find("amount");
-      for (const [index, item] of stems.entries()) {
-        const option = document.createElement("option");
-        option.value = String(index);
-        option.textContent = item.name;
-        flower.append(option);
+
+      const flower=find("flower"), menu=find("flower-menu"), dropdown=find("flower-field"), amount=find("amount"), range=find("quantity-range");
+      let kind=0,active=0,open=false;
+      const options=[];
+      for(const [index,item] of stems.entries()){
+        const option=document.createElement("li");
+        option.id="flower-option-"+index;
+        option.className="flower-option";
+        option.setAttribute("role","option");
+        option.setAttribute("aria-selected",String(index===kind));
+        option.textContent=item.name;
+        const check=svgEl("svg",{class:"option-check","aria-hidden":"true",viewBox:"0 0 16 16",fill:"none"});
+        check.innerHTML='<path d="m3 8 3.5 3.5L13 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>';
+        option.append(check);menu.append(option);options.push(option);
+        option.addEventListener("pointermove",()=>{if(open)setActive(index)});
+        option.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")e.preventDefault()});
+        option.addEventListener("click",()=>selectKind(index));
       }
+      function setActive(index){
+        if(index<0||index>=options.length)return;
+        active=index;
+        for(const [i,option]of options.entries())option.setAttribute("data-active",String(i===index));
+        if(open)flower.setAttribute("aria-activedescendant",options[index].id);
+      }
+      function toggleMenu(next){
+        open=next;
+        flower.setAttribute("aria-expanded",String(open));
+        menu.setAttribute("aria-hidden",String(!open));
+        menu.setAttribute("data-open",String(open));
+        if(open)setActive(kind);else flower.removeAttribute("aria-activedescendant");
+      }
+      function selectKind(index){
+        kind=index;find("flower-value").textContent=stems[kind].name;
+        for(const [i,option]of options.entries())option.setAttribute("aria-selected",String(i===kind));
+        toggleMenu(false);flower.focus({preventScroll:true});update(true);
+      }
+      flower.addEventListener("click",()=>toggleMenu(!open));
+      flower.addEventListener("keydown",event=>{
+        const key=event.key;
+        if(key==="ArrowDown"||key==="ArrowUp"){
+          event.preventDefault();
+          if(!open){toggleMenu(true);return;}
+          setActive(Math.min(options.length-1,Math.max(0,active+(key==="ArrowDown"?1:-1))));
+        }else if(key==="Home"||key==="End"){
+          event.preventDefault();if(!open)toggleMenu(true);setActive(key==="Home"?0:options.length-1);
+        }else if(key==="Enter"||key===" "){
+          event.preventDefault();if(open)selectKind(active);else toggleMenu(true);
+        }else if(key==="Escape"&&open){
+          event.preventDefault();event.stopPropagation();toggleMenu(false);
+        }else if(key==="Tab"&&open)toggleMenu(false);
+        else if(open&&key.length===1&&!event.ctrlKey&&!event.metaKey&&!event.altKey){
+          const index=stems.findIndex(item=>item.name.toLocaleLowerCase("ru").startsWith(key.toLocaleLowerCase("ru")));
+          if(index>=0){event.preventDefault();setActive(index)}
+        }
+      });
+      dropdown.addEventListener("focusout",event=>{if(open&&!dropdown.contains(event.relatedTarget))toggleMenu(false)});
+      this._outsidePointer=event=>{if(open&&!event.composedPath().includes(dropdown))toggleMenu(false)};
+      this.ownerDocument.addEventListener("pointerdown",this._outsidePointer,true);
+
       const drawBouquet = createBouquet(find);
-      const values = { quantity: "7", budget: "3000" };
+      let previewFrame=0,previewArgs;
+      function queuePreview(count,kind,invalid,immediate){
+        previewArgs=[count,kind,invalid];
+        if(immediate||typeof requestAnimationFrame!=="function"){
+          if(previewFrame&&typeof cancelAnimationFrame==="function")cancelAnimationFrame(previewFrame);
+          previewFrame=0;drawBouquet(...previewArgs);return;
+        }
+        if(!previewFrame)previewFrame=requestAnimationFrame(()=>{previewFrame=0;drawBouquet(...previewArgs)});
+      }
+      const values = { quantity: "1", budget: "3000" };
       let mode = "quantity";
-      const update = () => {
+      const update = (immediate=false) => {
         values[mode] = amount.value;
-        const kind = Number(flower.value) || 0;
-        const { price } = stems[kind] || stems[0];
+        const { price } = stems[kind];
         find("calc-box").setAttribute("data-flower",String(kind));
-        find("unit").textContent = `Цена за 1 стебель: ${priceText(price)}`;
+        find("unit").textContent = 'Цена за 1 стебель: '+priceText(price);
         const answer = calculate(mode, amount.value, price);
+        const count=answer.count||0;
+        const thumb=Math.max(1,count);
+        if(!answer.error)range.value=String(thumb);
+        range.style.setProperty("--progress",((Number(range.value)-1)/(maxQuantity-1)*100)+"%");
+        range.setAttribute("aria-valuetext",answer.error?pieceText(Number(range.value)):count===0?"1 стебель (минимум ползунка), сейчас по бюджету 0":pieceText(count));
+        find("range-value").textContent=answer.error?"—":formatCount.format(count);
+        find("range-note").textContent=mode==="budget"?"Ползунок задаёт бюджет выбранного количества. Максимум — 1 001 цветок.":"Плавно соберите букет от 1 до 1 001 цветка.";
         amount.setAttribute("aria-invalid", String(Boolean(answer.error)));
         find("result-title").textContent = answer.error ? "Проверьте значение" : answer.title;
         find("total").textContent = answer.error ? "—" : answer.total;
         find("detail").textContent = answer.error || answer.detail;
-        drawBouquet(answer.count || 0, kind, Boolean(answer.error));
+        queuePreview(count,kind,Boolean(answer.error),immediate);
       };
       for (const radio of root.querySelectorAll('input[name="calc-mode"]')) {
         radio.addEventListener("change", () => {
           if (!radio.checked) return;
           mode = radio.value;
           const budget = mode === "budget";
+          find("mode-switch").setAttribute("data-mode",mode);
           find("amount-label").textContent = budget ? "Бюджет, ₽" : "Количество, шт.";
           amount.inputMode = budget ? "decimal" : "numeric";
           amount.value = values[mode];
-          update();
+          update(true);
+          if(!(typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches)){
+            for(const element of [find("amount-label"),amount,find("readout")]){
+              if(element?.animate)element.animate([{opacity:.42,transform:"translateY(5px)"},{opacity:1,transform:"translateY(0)"}],{duration:420,easing:"cubic-bezier(.22,1,.36,1)"});
+            }
+          }
         });
       }
-      amount.addEventListener("input", update);
-      flower.addEventListener("change", update);
-      update();
+      amount.addEventListener("input",()=>update());
+      range.addEventListener("input",()=>{
+        const count=Number(range.value);
+        amount.value=String(mode==="budget"?count*stems[kind].price:count);
+        update();
+      });
+      update(true);
     }
+    disconnectedCallback(){if(this._outsidePointer)this.ownerDocument.removeEventListener("pointerdown",this._outsidePointer,true);}
   }
   customElements.define("flower-calculator", FlowerCalculator);
 })();
