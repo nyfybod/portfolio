@@ -16,6 +16,27 @@
       .collection-catalog a:hover { background: #f3f5f7; }
       .collection-catalog a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
       .collection-catalog .icon { width: 1em; height: 1em; }
+
+      /* Final scene: same MosFlowers spacing, type and translucent material. */
+      .map-section { background: radial-gradient(ellipse at 86% 10%, #e8f5fe 0%, transparent 62%), linear-gradient(160deg, #fff 24%, #f6faff 67%, #e8f5fe 100%); display: flex; flex-direction: column; min-height: 100svh; }
+      .map-content { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-block: max(94px, 11svh) clamp(24px, 4svh, 60px); }
+      .map-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: clamp(18px, 3vw, 58px); margin-bottom: clamp(22px, 4svh, 55px); }
+      .map-heading h2 { font-size: clamp(52px, 5.95vw, 145px); }
+      .map-heading p { color: var(--grey); letter-spacing: -.019em; font-weight: 430; font-size: clamp(16px, 1.17vw, 24px); line-height: 1.4; margin-top: clamp(14px, 1.4vw, 28px); }
+      .map-open { --tint: #ffffff84; --mist: 9px; --shade: #2d4a6930; background: #fff; color: var(--ink); border: 1px solid #dfe6ee; gap: 1.1em; padding-inline: 1.4em .5em; flex: none; font-weight: 530; white-space: nowrap; font-size: clamp(15px, 1.08vw, 21px); }
+      .map-open .cta-arrow { flex: none; }
+      .map-frame { isolation: isolate; position: relative; margin: 0; padding: clamp(8px, .7vw, 14px); border-radius: clamp(26px, 2.45vw, 55px); background: linear-gradient(160deg, #ffffffed, #e8f5fe8a); border: 1px solid #ffffffce; box-shadow: inset 0 1px 2px #ffffffdf, 0 22px 60px -34px #2b456b35, 0 1px 3px #29466b0d; }
+      .map-viewport { background: #eaf0f3; width: 100%; display: block; min-height: 350px; height: clamp(350px, 52svh, 700px); border: 0; border-radius: clamp(10px, 1.2vw, 24px); }
+      .map-caption { color: var(--grey); padding: clamp(10px, .9vw, 20px) clamp(7px, .8vw, 15px) 2px; display: flex; justify-content: space-between; gap: 8px 18px; align-items: center; flex-wrap: wrap; font-size: clamp(12px, .92vw, 17px); line-height: 1.4; }
+      .map-caption a { color: inherit; text-decoration: underline; text-underline-offset: .17em; }
+      .map-caption a:hover { color: var(--ink); }
+      .map-footer.bounds { position: static; bottom: auto; margin: 0 auto; padding-block: clamp(22px, 3.2svh, 48px); border-top: 1px solid #10111413; }
+      .map-footer .top-link { white-space: nowrap; }
+      @media (hover: hover) { .map-open:not(.liquid):hover { background: #e8f5fe; } .map-open:hover .icon { translate: 0; rotate: -35deg; } }
+      @media (width <= 920px) { .map-heading { align-items: flex-start; flex-direction: column; } .map-heading h2 { font-size: clamp(43px, 7.4vw, 78px); } .map-viewport { height: clamp(350px, 48svh, 580px); } }
+      @media (width <= 680px) { .map-content { padding-block: max(86px, 10svh) 32px; } .map-heading { gap: 19px; margin-bottom: 24px; } .map-heading h2 { font-size: clamp(39px, 10.1vw, 66px); line-height: .96; } .map-heading p { font-size: 15px; max-width: 24em; margin-top: 14px; } .map-open { min-height: 50px; font-size: 15px; gap: .9em; padding: 0 7px 0 1.2em; } .map-frame { border-radius: 24px; padding: 7px; } .map-viewport { height: clamp(345px, 50svh, 500px); min-height: 345px; border-radius: 12px; } .map-caption { padding: 11px 6px 5px; font-size: 12px; } .map-footer.bounds { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; font-size: 13px; padding-block: 22px; } .map-footer .brand { display: none; } }
+      @media (prefers-reduced-motion: no-preference) { .map-content.map-ready:not(.map-seen) > * { opacity: 0; transform: translateY(36px); } .map-content.map-ready > * { transition: transform .9s var(--ease), opacity .9s var(--ease); } .map-content.map-ready > .map-frame { transition-delay: .1s; } .map-content.map-seen > * { opacity: 1; transform: none; } }
+      .map-content:focus-within > * { opacity: 1 !important; transform: none !important; }
     </style>
     <script defer src="./assets/glass-navigation.js?v=88e8144"></script>
     <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
@@ -196,7 +217,28 @@
             <span class="copy-status" role="status"></span>
           </div>
         </div>
-        <footer class="bounds">
+      </section>
+
+      <section id="location" class="screen map-section" aria-labelledby="location-title">
+        <div class="bounds map-content">
+          <div class="map-heading">
+            <div>
+              <h2 id="location-title">Где мы находимся.</h2>
+              <p>Демонстрационная точка на карте Москвы.<br />Пример расположения для портфолио.</p>
+            </div>
+            <a class="pill map-open" href="https://yandex.com/maps/213/moscow/?ll=37.603100%2C55.729700&amp;pt=37.6031%2C55.7297&amp;utm_medium=mapframe&amp;utm_source=maps&amp;z=16" target="_blank" rel="noopener noreferrer">
+              Открыть в Яндекс Картах <span class="cta-arrow"><svg class="icon diagonal" aria-hidden="true"><use href="#arrow"/></svg></span>
+            </a>
+          </div>
+          <figure class="map-frame">
+            <iframe class="map-viewport" title="Интерактивная Яндекс Карта с демонстрационной точкой в Москве" src="https://yandex.com/map-widget/v1/?ll=37.603100%2C55.729700&amp;pt=37.6031%2C55.7297&amp;z=16" width="560" height="400" loading="lazy" allowfullscreen></iframe>
+            <figcaption class="map-caption">
+              <span>Карта: <a href="https://yandex.com/maps/213/moscow/?utm_medium=mapframe&amp;utm_source=maps" target="_blank" rel="noopener noreferrer">Москва</a> · <a href="https://yandex.com/maps/213/moscow/?ll=37.603100%2C55.729700&amp;pt=37.6031%2C55.7297&amp;utm_medium=mapframe&amp;utm_source=maps&amp;z=16" target="_blank" rel="noopener noreferrer">Яндекс Карты</a></span>
+              <span>Если виджет не загрузился, <a href="https://yandex.com/maps/213/moscow/?ll=37.603100%2C55.729700&amp;pt=37.6031%2C55.7297&amp;utm_medium=mapframe&amp;utm_source=maps&amp;z=16" target="_blank" rel="noopener noreferrer">откройте точку на карте</a>.</span>
+            </figcaption>
+          </figure>
+        </div>
+        <footer class="bounds map-footer">
           <a class="brand" href="#home"><img src="./flower.svg" alt="" width="34" height="34" />MosFlowers</a>
           <span>© MosFlowers, 2026 · Демо-проект</span>
           <a class="top-link" href="#home">Наверх <svg class="icon up" aria-hidden="true"><use href="#arrow"/></svg></a>
@@ -227,5 +269,20 @@
         <button type="button" class="circle" data-story-step="1" aria-label="Следующая история"><svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg></button>
       </div>
     </dialog>
+
+    <script>
+      (function () {
+        const panel = document.querySelector(".map-content");
+        if (!panel || !("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const observer = new IntersectionObserver(function (entries) {
+          if (entries.some(function (entry) { return entry.isIntersecting; })) {
+            panel.classList.add("map-seen");
+            observer.disconnect();
+          }
+        }, { threshold: 0.12 });
+        panel.classList.add("map-ready");
+        observer.observe(panel);
+      }());
+    </script>
   </body>
 </html>
